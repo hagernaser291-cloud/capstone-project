@@ -38,7 +38,26 @@
                     سجّل الدخول لمتابعة مشاريع التخرج.
                 </p>
 
-                <form method="POST" data-demo-form>
+                {{-- رسالة نجاح تفعيل الحساب --}}
+
+                @if(session('success'))
+
+                    <div role="status"
+                         style="color:#4B5A3C;
+                                background:#EEF5E8;
+                                padding:12px;
+                                border-radius:8px;
+                                margin-bottom:12px;
+                                font-size:13px;">
+
+                        {{ session('success') }}
+
+                    </div>
+
+                @endif
+
+                <form method="POST"
+                      action="{{ route('auth.login') }}">
 
                     @csrf
 
@@ -47,22 +66,32 @@
                     </label>
 
                     <select id="login-role"
-                            name="role" required>
+                            name="role"
+                            required>
 
-                        <option value="" selected disabled>
+                        <option value="" disabled
+                            @selected(!old('role'))>
                             اختر نوع الحساب
                         </option>
 
-                        <option value="student">
+                        <option value="student"
+                            @selected(old('role') === 'student')>
                             طالب
                         </option>
 
-                        <option value="supervisor">
+                        <option value="supervisor"
+                            @selected(old('role') === 'supervisor')>
                             مشرف أكاديمي
                         </option>
 
-                        <option value="coordinator">
+                        <option value="coordinator"
+                            @selected(old('role') === 'coordinator')>
                             منسق أكاديمي
+                        </option>
+
+                        <option value="admin"
+                            @selected(old('role') === 'admin')>
+                            المدير العام
                         </option>
 
                     </select>
@@ -74,26 +103,11 @@
                     <input type="email"
                            id="login-email"
                            name="email"
+                           value="{{ $mode === 'signin' ? old('email') : '' }}"
                            placeholder="أدخل بريدك الإلكتروني"
                            autocomplete="email"
+                           maxlength="255"
                            required>
-
-                    <!-- يظهر عند اختيار طالب -->
-
-                    <div class="form-field"
-                         id="student-field" hidden>
-
-                        <label for="login-student-id">
-                            رقم القيد الجامعي
-                        </label>
-
-                        <input type="text"
-                               id="login-student-id"
-                               name="student_id"
-                               placeholder="أدخل رقم القيد الجامعي"
-                               disabled>
-
-                    </div>
 
                     <label for="login-password">
                         كلمة المرور
@@ -106,8 +120,11 @@
                            autocomplete="current-password"
                            required>
 
-                    <button type="submit" class="main-btn">
+                    <button type="submit"
+                            class="main-btn">
+
                         تسجيل الدخول
+
                     </button>
 
                     <p class="form-footer">
@@ -124,7 +141,36 @@
 
                     </p>
 
-                    <p class="form-message" role="status"></p>
+                    {{-- أخطاء تسجيل الدخول --}}
+
+                    @if($errors->login->any() || $errors->getBag('default')->any())
+
+                        <div role="alert"
+                             style="color:#B42318;
+                                    background:#FDECEC;
+                                    padding:12px;
+                                    border-radius:8px;
+                                    margin-top:12px;
+                                    font-size:13px;">
+
+                            @foreach($errors->login->all() as $error)
+
+                                <p>{{ $error }}</p>
+
+                            @endforeach
+
+                            @foreach($errors->getBag('default')->all() as $error)
+
+                                <p>{{ $error }}</p>
+
+                            @endforeach
+
+                        </div>
+
+                    @endif
+
+                    <p class="form-message"
+                       role="status"></p>
 
                 </form>
 
@@ -133,7 +179,7 @@
         </section>
 
 
-        <!-- نموذج إنشاء حساب الطالب -->
+        <!-- نموذج تفعيل حساب الطالب -->
 
         <section class="form-panel signup-panel"
                  @if($mode === 'signin') inert @endif>
@@ -147,33 +193,14 @@
                 <h1>إنشاء حساب طالب</h1>
 
                 <p class="form-subtitle">
-                    أنشئ حسابك وابدأ رحلتك في إدارة مشروع تخرجك.
+                    فعّل حسابك باستخدام بياناتك الجامعية
+                    ورمز التفعيل المستلم من المنسق الأكاديمي.
                 </p>
 
-                <form method="POST" data-demo-form>
+                <form method="POST"
+                      action="{{ route('auth.register') }}">
 
                     @csrf
-
-                    <label for="register-name">
-                        الاسم الكامل
-                    </label>
-
-                    <input type="text"
-                           id="register-name"
-                           name="name"
-                           placeholder="أدخل اسمك الكامل"
-                           autocomplete="name"
-                           required>
-
-                    <label for="register-department">
-                        القسم الأكاديمي
-                    </label>
-
-                    <input type="text"
-                           id="register-department"
-                           name="department"
-                           placeholder="أدخل القسم الأكاديمي"
-                           required>
 
                     <label for="register-email">
                         البريد الإلكتروني الجامعي
@@ -182,8 +209,10 @@
                     <input type="email"
                            id="register-email"
                            name="email"
+                           value="{{ $mode === 'signup' ? old('email') : '' }}"
                            placeholder="أدخل بريدك الجامعي"
                            autocomplete="email"
+                           maxlength="255"
                            required>
 
                     <label for="register-student-id">
@@ -193,7 +222,24 @@
                     <input type="text"
                            id="register-student-id"
                            name="student_id"
+                           value="{{ $mode === 'signup' ? old('student_id') : '' }}"
                            placeholder="أدخل رقم القيد الجامعي"
+                           maxlength="255"
+                           required>
+
+                    <label for="register-activation-code">
+                        رمز التفعيل
+                    </label>
+
+                    <input type="text"
+                           id="register-activation-code"
+                           name="activation_code"
+                           placeholder="أدخل رمز التفعيل المكون من 6 أرقام"
+                           inputmode="numeric"
+                           autocomplete="one-time-code"
+                           pattern="[0-9]{6}"
+                           minlength="6"
+                           maxlength="6"
                            required>
 
                     <label for="register-password">
@@ -220,8 +266,11 @@
                            minlength="8"
                            required>
 
-                    <button type="submit" class="main-btn">
-                        إنشاء الحساب
+                    <button type="submit"
+                            class="main-btn">
+
+                        تفعيل الحساب
+
                     </button>
 
                     <p class="form-footer">
@@ -238,7 +287,30 @@
 
                     </p>
 
-                    <p class="form-message" role="status"></p>
+                    {{-- أخطاء تفعيل الحساب --}}
+
+                    @if($errors->register->any())
+
+                        <div role="alert"
+                             style="color:#B42318;
+                                    background:#FDECEC;
+                                    padding:12px;
+                                    border-radius:8px;
+                                    margin-top:12px;
+                                    font-size:13px;">
+
+                            @foreach($errors->register->all() as $error)
+
+                                <p>{{ $error }}</p>
+
+                            @endforeach
+
+                        </div>
+
+                    @endif
+
+                    <p class="form-message"
+                       role="status"></p>
 
                 </form>
 
@@ -250,8 +322,6 @@
         <!-- المساحة الزيتية المتحركة -->
 
         <aside class="curtain">
-
-            <!-- محتوى الستارة عند تسجيل الدخول -->
 
             <div class="curtain-content curtain-signin"
                  @if($mode === 'signup') inert @endif>
@@ -279,8 +349,6 @@
             </div>
 
 
-            <!-- محتوى الستارة عند إنشاء الحساب -->
-
             <div class="curtain-content curtain-signup"
                  @if($mode === 'signin') inert @endif>
 
@@ -291,8 +359,9 @@
                 <h2>ابدأ رحلتك الأكاديمية</h2>
 
                 <p>
-                    أنشئ حسابك كطالب واستفد من خدمات المنصة
-                    لمتابعة مشروع تخرجك وتنظيم مراحله.
+                    فعّل حسابك واستفد من خدمات المنصة
+                    لمتابعة مشروع تخرجك وتنظيم مراحله
+                    والتواصل مع فريقك الأكاديمي.
                 </p>
 
                 <button type="button"

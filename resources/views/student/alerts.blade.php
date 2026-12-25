@@ -7,94 +7,50 @@
 
 @php
 
-    $notifications = [
+    $notificationTypes = [
 
-        [
-            'id' => 1,
-            'type' => 'idea',
-            'icon' => '✦',
-            'category' => 'فكرة المشروع',
-            'date' => 'اليوم، 10:30 ص',
-            'datetime' => now()->subHours(2)->toIso8601String(),
-            'title' => 'تم استلام فكرة مشروعك بنجاح',
-            'message' => 'تم استلام فكرة مشروع التخرج الخاصة بك، وهي الآن في انتظار المراجعة والتوجيه الأولي من المنسق الأكاديمي.',
-            'read' => false,
-        ],
-
-        [
-            'id' => 2,
-            'type' => 'supervisor',
-            'icon' => '♙',
-            'category' => 'الإشراف الأكاديمي',
-            'date' => 'أمس، 04:15 م',
-            'datetime' => now()->subDay()->toIso8601String(),
-            'title' => 'تم إرسال طلب الإشراف الأكاديمي',
-            'message' => 'تم إرسال طلب اختيار المشرف الأكاديمي بنجاح. يمكنك متابعة حالة الطلب من صفحة اختيار المشرف.',
-            'read' => false,
-        ],
-
-        [
-            'id' => 3,
-            'type' => 'proposal',
-            'icon' => '▤',
-            'category' => 'مقترح المشروع',
-            'date' => 'منذ يومين',
-            'datetime' => now()->subDays(2)->toIso8601String(),
-            'title' => 'مقترح المشروع بانتظار المراجعة',
-            'message' => 'تم تسجيل النسخة الحالية من مقترح مشروعك، وهي الآن في مرحلة مراجعة المشرف الأكاديمي.',
-            'read' => false,
-        ],
-
-        [
-            'id' => 4,
-            'type' => 'stage',
-            'icon' => '✓',
-            'category' => 'مراحل المشروع',
-            'date' => 'منذ 3 أيام',
-            'datetime' => now()->subDays(3)->toIso8601String(),
-            'title' => 'تذكير بمتابعة مهام مرحلة التحليل',
-            'message' => 'احرص على استكمال المهام المطلوبة في مرحلة تحليل المتطلبات، وتحديث نسبة الإنجاز بصورة مستمرة.',
-            'read' => false,
-        ],
-
-        [
-            'id' => 5,
-            'type' => 'team',
+        'team' => [
             'icon' => '♧',
             'category' => 'فريق المشروع',
-            'date' => 'منذ 4 أيام',
-            'datetime' => now()->subDays(4)->toIso8601String(),
-            'title' => 'تم تحديث معلومات فريق المشروع',
-            'message' => 'تم تحديث مساحة فريق المشروع. يمكنك متابعة الملفات المشتركة والتواصل مع أعضاء الفريق.',
-            'read' => true,
+            'class' => 'team',
         ],
 
-        [
-            'id' => 6,
-            'type' => 'proposal',
+        'supervisor' => [
+            'icon' => '♙',
+            'category' => 'الإشراف الأكاديمي',
+            'class' => 'supervisor',
+        ],
+
+        'project' => [
+            'icon' => '✦',
+            'category' => 'المشروع',
+            'class' => 'idea',
+        ],
+
+        'stage' => [
+            'icon' => '✓',
+            'category' => 'مراحل المشروع',
+            'class' => 'stage',
+        ],
+
+        'activity' => [
             'icon' => '▤',
-            'category' => 'مقترح المشروع',
-            'date' => 'منذ أسبوع',
-            'datetime' => now()->subWeek()->toIso8601String(),
-            'title' => 'تم تحديث حالة مقترح المشروع',
-            'message' => 'تم تحديث بيانات متابعة المقترح. يمكنك مراجعة سجل الإصدارات ومتابعة آخر المستجدات.',
-            'read' => true,
+            'category' => 'أنشطة المشروع',
+            'class' => 'proposal',
+        ],
+
+        'file' => [
+            'icon' => '▤',
+            'category' => 'ملفات المشروع',
+            'class' => 'proposal',
         ],
 
     ];
 
-    $totalCount = count($notifications);
-
-    $unreadCount = collect($notifications)
-        ->where('read', false)
-        ->count();
-
-    $readCount = $totalCount - $unreadCount;
-
 @endphp
 
 
-<div id="notifications-page">
+<div id="notifications-page" data-backend="true">
 
     {{-- عنوان الصفحة --}}
 
@@ -123,6 +79,36 @@
     </section>
 
 
+    {{-- رسائل العمليات --}}
+
+    @if (session('success'))
+
+        <div role="status"
+             style="padding:14px; margin-bottom:16px; background:#edf4e8; color:#4B5A3C; border-radius:10px;">
+
+            {{ session('success') }}
+
+        </div>
+
+    @endif
+
+
+    @if ($errors->any())
+
+        <div role="alert"
+             style="padding:14px; margin-bottom:16px; background:#fce8e8; color:#a12626; border-radius:10px;">
+
+            @foreach ($errors->all() as $error)
+
+                <p>{{ $error }}</p>
+
+            @endforeach
+
+        </div>
+
+    @endif
+
+
     {{-- البطاقة الرئيسية --}}
 
     <section class="notify-hero">
@@ -136,9 +122,9 @@
             </h2>
 
             <p>
-                تصلك هنا التنبيهات المتعلقة بفكرة المشروع،
-                والإشراف الأكاديمي، والمقترح، ومراحل التنفيذ،
-                وجميع التحديثات المهمة.
+                تصلك هنا التنبيهات المتعلقة بفريق المشروع،
+                والإشراف الأكاديمي، واعتماد المشروع،
+                ومراحل التنفيذ والأنشطة.
             </p>
 
         </div>
@@ -146,7 +132,7 @@
         <div class="notify-hero-number">
 
             <strong id="notify-hero-unread">
-                {{ $unreadCount }}
+                {{ $unreadNotifications }}
             </strong>
 
             <span>
@@ -171,7 +157,7 @@
             <div>
 
                 <strong id="notify-total-count">
-                    {{ $totalCount }}
+                    {{ $totalNotifications }}
                 </strong>
 
                 <span>
@@ -192,7 +178,7 @@
             <div>
 
                 <strong id="notify-unread-count">
-                    {{ $unreadCount }}
+                    {{ $unreadNotifications }}
                 </strong>
 
                 <span>
@@ -213,7 +199,7 @@
             <div>
 
                 <strong id="notify-read-count">
-                    {{ $readCount }}
+                    {{ $readNotifications }}
                 </strong>
 
                 <span>
@@ -237,12 +223,23 @@
                 صندوق الإشعارات
             </h2>
 
-            <button
-                type="button"
-                id="notify-mark-all-read"
+            <form
+                method="POST"
+                action="{{ route('student.notifications.read-all') }}"
             >
-                ✓ تحديد الكل كمقروء
-            </button>
+
+                @csrf
+                @method('PATCH')
+
+                <button
+                    type="submit"
+                    id="notify-mark-all-read"
+                    @disabled($unreadNotifications === 0)
+                >
+                    ✓ تحديد الكل كمقروء
+                </button>
+
+            </form>
 
         </div>
 
@@ -286,10 +283,10 @@
 
                 <button
                     type="button"
-                    data-filter="idea"
+                    data-filter="project"
                     aria-pressed="false"
                 >
-                    الفكرة
+                    المشروع
                 </button>
 
                 <button
@@ -302,18 +299,18 @@
 
                 <button
                     type="button"
-                    data-filter="proposal"
-                    aria-pressed="false"
-                >
-                    المقترح
-                </button>
-
-                <button
-                    type="button"
                     data-filter="stage"
                     aria-pressed="false"
                 >
                     المراحل
+                </button>
+
+                <button
+                    type="button"
+                    data-filter="activity"
+                    aria-pressed="false"
+                >
+                    الأنشطة
                 </button>
 
                 <button
@@ -335,19 +332,29 @@
 
             @foreach ($notifications as $notification)
 
+                @php
+
+                    $typeInfo = $notificationTypes[$notification->type] ?? [
+                        'icon' => '●',
+                        'category' => 'إشعار عام',
+                        'class' => 'stage',
+                    ];
+
+                @endphp
+
                 <article
-                    class="notify-card {{ $notification['read'] ? '' : 'is-unread' }}"
+                    class="notify-card {{ $notification->is_read ? '' : 'is-unread' }}"
                     data-notify-card
-                    data-id="{{ $notification['id'] }}"
-                    data-type="{{ $notification['type'] }}"
-                    data-read="{{ $notification['read'] ? 'true' : 'false' }}"
+                    data-id="{{ $notification->id }}"
+                    data-type="{{ $notification->type }}"
+                    data-read="{{ $notification->is_read ? 'true' : 'false' }}"
                 >
 
                     {{-- أيقونة الإشعار --}}
 
-                    <div class="notify-icon {{ $notification['type'] }}">
+                    <div class="notify-icon {{ $typeInfo['class'] }}">
 
-                        {{ $notification['icon'] }}
+                        {{ $typeInfo['icon'] }}
 
                     </div>
 
@@ -360,13 +367,13 @@
 
                             <span class="notify-category">
 
-                                {{ $notification['category'] }}
+                                {{ $typeInfo['category'] }}
 
                             </span>
 
-                            <time datetime="{{ $notification['datetime'] }}">
+                            <time datetime="{{ $notification->created_at->toIso8601String() }}">
 
-                                {{ $notification['date'] }}
+                                {{ $notification->created_at->format('Y/m/d - H:i') }}
 
                             </time>
 
@@ -374,12 +381,12 @@
 
 
                         <h3>
-                            {{ $notification['title'] }}
+                            {{ $notification->title }}
                         </h3>
 
 
                         <p>
-                            {{ $notification['message'] }}
+                            {{ $notification->message }}
                         </p>
 
                     </div>
@@ -389,28 +396,53 @@
 
                     <div class="notify-actions">
 
-                        <button
-                            type="button"
-                            data-action="toggle-read"
-                            title="{{ $notification['read'] ? 'تحديد كغير مقروء' : 'تحديد كمقروء' }}"
-                            aria-label="{{ $notification['read'] ? 'تحديد كغير مقروء' : 'تحديد كمقروء' }}"
+                        {{-- تغيير حالة القراءة --}}
+
+                        <form
+                            method="POST"
+                            action="{{ $notification->is_read
+                                ? route('student.notifications.unread', $notification->id)
+                                : route('student.notifications.read', $notification->id) }}"
                         >
 
-                            {{ $notification['read'] ? '↶' : '✓' }}
+                            @csrf
+                            @method('PATCH')
 
-                        </button>
+                            <button
+                                type="submit"
+                                title="{{ $notification->is_read ? 'تحديد كغير مقروء' : 'تحديد كمقروء' }}"
+                                aria-label="{{ $notification->is_read ? 'تحديد كغير مقروء' : 'تحديد كمقروء' }}"
+                            >
+
+                                {{ $notification->is_read ? '↶' : '✓' }}
+
+                            </button>
+
+                        </form>
 
 
-                        <button
-                            type="button"
-                            data-action="delete"
-                            title="حذف الإشعار"
-                            aria-label="حذف الإشعار"
+                        {{-- حذف الإشعار --}}
+
+                        <form
+                            method="POST"
+                            action="{{ route('student.notifications.destroy', $notification->id) }}"
+                            data-confirm="هل تريد حذف هذا الإشعار؟"
                         >
 
-                            ×
+                            @csrf
+                            @method('DELETE')
 
-                        </button>
+                            <button
+                                type="submit"
+                                title="حذف الإشعار"
+                                aria-label="حذف الإشعار"
+                            >
+
+                                ×
+
+                            </button>
+
+                        </form>
 
                     </div>
 
@@ -426,7 +458,7 @@
         <div
             class="notify-empty"
             id="notify-empty"
-            hidden
+            @if ($notifications->isNotEmpty()) hidden @endif
         >
 
             <span>▤</span>
@@ -447,20 +479,33 @@
         <div class="notify-footer">
 
             <span id="notify-footer-count" aria-live="polite">
-                يتم عرض جميع الإشعارات
+
+                يتم عرض {{ $totalNotifications }} إشعار
+
             </span>
 
-            <button
-                type="button"
-                id="notify-clear-all"
+            <form
+                method="POST"
+                action="{{ route('student.notifications.delete-all') }}"
+                data-confirm="هل أنت متأكد من حذف جميع الإشعارات؟ لا يمكن التراجع عن هذه العملية."
             >
-                حذف جميع الإشعارات
-            </button>
+
+                @csrf
+                @method('DELETE')
+
+                <button
+                    type="submit"
+                    id="notify-clear-all"
+                    @disabled($totalNotifications === 0)
+                >
+                    حذف جميع الإشعارات
+                </button>
+
+            </form>
 
         </div>
 
     </section>
-
 
 </div>
 

@@ -5,14 +5,43 @@
 
 @section('content')
 
-<div class="stages-page" id="stages-page">
+@php
+    $pageLabels = [
+        'no_team' => 'لم يتم إنشاء فريق',
+        'no_project' => 'لم يتم تقديم المشروع',
+        'pending_supervision' => 'بانتظار موافقة المشرف',
+        'pending_approval' => 'بانتظار اعتماد المنسق',
+        'rejected' => 'المشروع مرفوض',
+        'not_approved' => 'المشروع غير معتمد',
+        'stages_not_initialized' => 'بانتظار تهيئة المراحل',
+        'in_progress' => 'المشروع قيد التنفيذ',
+        'completed' => 'اكتملت مراحل المشروع',
+    ];
 
-    <!-- عنوان الصفحة -->
+    $activityLabels = [
+        'not_started' => 'لم يبدأ',
+        'in_progress' => 'قيد التنفيذ',
+        'pending_review' => 'بانتظار المراجعة',
+        'revision_required' => 'تعديلات مطلوبة',
+        'approved' => 'معتمد',
+    ];
+
+    $eligibleMembers = $members->filter(
+        fn ($member) => $member->user?->is_active
+            && $member->user?->role === 'student'
+    );
+@endphp
+
+<div class="stages-page" id="student-stages-backend">
+
+    {{-- عنوان الصفحة --}}
 
     <section class="idea-heading">
 
         <div>
-            <span class="section-subtitle">رحلة تنفيذ المشروع</span>
+            <span class="section-subtitle">
+                رحلة تنفيذ المشروع
+            </span>
 
             <h1>مراحل مشروع التخرج</h1>
 
@@ -22,383 +51,724 @@
             </p>
         </div>
 
-        <span class="proposal-status" id="stages-overall-status">
-            المشروع قيد التنفيذ
+        <span class="proposal-status">
+            {{ $pageLabels[$pageState] ?? 'غير محدد' }}
         </span>
 
     </section>
 
 
-    @php
+    {{-- رسائل النظام --}}
 
-        $stages = [
+    @if (session('success'))
 
-            [
-                'number' => '01',
-                'title' => 'تحليل المتطلبات',
-                'description' => 'فهم المشكلة وتحديد أهداف المشروع ومتطلباته.',
-                'goal' => 'تحديد نطاق المشروع والمتطلبات الوظيفية وغير الوظيفية.',
-                'tasks' => [
-                    'تحديد مشكلة المشروع وأهدافه',
-                    'جمع وتحليل متطلبات النظام',
-                    'إعداد وثيقة المتطلبات',
-                ],
-                'done' => [true, true, true],
-            ],
+        <section class="stage-guidance-card" role="status">
+            <div>
+                <h3>تمت العملية بنجاح</h3>
+                <p>{{ session('success') }}</p>
+            </div>
+        </section>
 
-            [
-                'number' => '02',
-                'title' => 'التصميم',
-                'description' => 'تصميم بنية النظام وقاعدة البيانات والواجهات.',
-                'goal' => 'إعداد التصور الكامل للنظام قبل البدء بالبرمجة.',
-                'tasks' => [
-                    'تصميم قاعدة البيانات',
-                    'إعداد مخططات النظام',
-                    'تصميم واجهات المستخدم',
-                ],
-                'done' => [true, false, false],
-            ],
+    @endif
 
-            [
-                'number' => '03',
-                'title' => 'البرمجة والتطوير',
-                'description' => 'تحويل التصميم إلى نظام عملي متكامل.',
-                'goal' => 'تنفيذ وظائف النظام وربط الواجهات بقاعدة البيانات.',
-                'tasks' => [
-                    'تطوير الواجهات الأمامية',
-                    'برمجة وظائف النظام الخلفية',
-                    'ربط النظام بقاعدة البيانات',
-                ],
-                'done' => [false, false, false],
-            ],
+    @if ($errors->any())
 
-            [
-                'number' => '04',
-                'title' => 'الاختبار',
-                'description' => 'التحقق من جودة النظام ومعالجة الأخطاء.',
-                'goal' => 'التأكد من أن النظام يعمل وفق المتطلبات المحددة.',
-                'tasks' => [
-                    'اختبار وظائف النظام',
-                    'اكتشاف الأخطاء ومعالجتها',
-                    'اختبار تجربة المستخدم',
-                ],
-                'done' => [false, false, false],
-            ],
+        <section class="stage-guidance-card" role="alert">
+            <div>
+                <h3>تعذر تنفيذ العملية</h3>
 
-            [
-                'number' => '05',
-                'title' => 'التسليم النهائي',
-                'description' => 'تجهيز المشروع وتوثيقه استعداداً للمناقشة.',
-                'goal' => 'إتمام المشروع وتجهيز جميع متطلبات التسليم.',
-                'tasks' => [
-                    'إعداد التوثيق النهائي',
-                    'تجهيز العرض التقديمي',
-                    'تسليم النسخة النهائية للمشروع',
-                ],
-                'done' => [false, false, false],
-            ],
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
 
-        ];
-
-    @endphp
+    @endif
 
 
-    <!-- ملخص الإنجاز -->
+    {{-- الحالات التي تسبق اعتماد المشروع --}}
 
-    <section class="stages-overview-card">
+    @if (!$isApproved || $stages->isEmpty())
 
-        <div class="stages-overview-content">
+        <section class="stage-guidance-card">
 
-            <span>رحلة إنجاز مشروعك</span>
+            <span class="stage-guidance-icon">ⓘ</span>
 
-            <h2>
-                كل خطوة تقربك من الإنجاز
-            </h2>
+            <div>
 
-            <p>
-                تابع مراحل مشروعك وتأكد من إنجاز
-                المهام المطلوبة مع فريقك.
-            </p>
+                <h3>{{ $pageLabels[$pageState] }}</h3>
 
-        </div>
+                @switch($pageState)
 
-        <div class="stages-overview-progress">
+                    @case('no_team')
 
-            <strong id="stages-progress-value">27%</strong>
+                        <p>
+                            يجب إنشاء فريق أو الانضمام إلى فريق
+                            قبل البدء بتنفيذ المشروع.
+                        </p>
 
-            <span>نسبة الإنجاز الكلية</span>
+                        <a href="{{ route('student.team') }}">
+                            الانتقال إلى إدارة الفريق
+                        </a>
 
-            <div class="stages-overview-track">
+                        @break
 
-                <span id="stages-overall-bar"
-                      style="width: 27%">
+                    @case('no_project')
+
+                        <p>
+                            يجب تقديم فكرة المشروع وإرسال طلب
+                            الإشراف الأكاديمي أولاً.
+                        </p>
+
+                        <a href="{{ route('student.supervisors') }}">
+                            الانتقال إلى طلب الإشراف
+                        </a>
+
+                        @break
+
+                    @case('pending_supervision')
+
+                        <p>
+                            سيتم إتاحة المراحل بعد موافقة المشرف
+                            واعتماد المشروع من المنسق الأكاديمي.
+                        </p>
+
+                        @break
+
+                    @case('pending_approval')
+
+                        <p>
+                            تمت الموافقة على طلب الإشراف.
+                            يرجى انتظار اعتماد المنسق للمشروع.
+                        </p>
+
+                        @break
+
+                    @case('rejected')
+
+                        <p>
+                            يرجى الرجوع إلى المنسق الأكاديمي
+                            لمعرفة الإجراءات التالية.
+                        </p>
+
+                        @break
+
+                    @case('stages_not_initialized')
+
+                        <p>
+                            تم اعتماد المشروع، ولكن لم تتم
+                            تهيئة مراحل التنفيذ بعد.
+                        </p>
+
+                        @break
+
+                    @default
+
+                        <p>
+                            يجب استكمال إجراءات الإشراف
+                            واعتماد المشروع أولاً.
+                        </p>
+
+                        <a href="{{ route('student.supervisors') }}">
+                            متابعة طلب الإشراف
+                        </a>
+
+                @endswitch
+
+            </div>
+
+        </section>
+
+    @else
+
+        {{-- ملخص المشروع ونسبة الإنجاز --}}
+
+        <section class="stages-overview-card">
+
+            <div class="stages-overview-content">
+
+                <span>رحلة إنجاز مشروعك</span>
+
+                <h2>{{ $project->title }}</h2>
+
+                <p>
+                    المشرف الأكاديمي:
+                    {{ $project->supervisor?->user?->name ?? 'غير محدد' }}
+                </p>
+
+                <p>
+                    الفريق: {{ $team->name }}
+                </p>
+
+            </div>
+
+            <div class="stages-overview-progress">
+
+                <strong>{{ $progress }}%</strong>
+
+                <span>نسبة الإنجاز الكلية</span>
+
+                <div class="stages-overview-track">
+
+                    <span style="width: {{ $progress }}%">
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        {{-- إحصائيات المراحل --}}
+
+        <section class="stage-summary-grid">
+
+            <article class="stage-summary-card">
+
+                <span class="stage-summary-icon">✓</span>
+
+                <div>
+                    <strong>{{ $completedStages }}</strong>
+                    <span>مراحل مكتملة</span>
+                </div>
+
+            </article>
+
+            <article class="stage-summary-card">
+
+                <span class="stage-summary-icon">◷</span>
+
+                <div>
+                    <strong>{{ $activeStages }}</strong>
+                    <span>مراحل قيد التنفيذ</span>
+                </div>
+
+            </article>
+
+            <article class="stage-summary-card">
+
+                <span class="stage-summary-icon">○</span>
+
+                <div>
+                    <strong>{{ $upcomingStages }}</strong>
+                    <span>مراحل لم تبدأ</span>
+                </div>
+
+            </article>
+
+        </section>
+
+
+        {{-- المرحلة الحالية --}}
+
+        <section class="stage-next-card">
+
+            <div class="stage-next-icon">↗</div>
+
+            <div>
+
+                <span>خطوتك القادمة</span>
+
+                @if ($currentStage)
+
+                    <h3>{{ $currentStage->name }}</h3>
+
+                    <p>
+                        استكمل الأنشطة المطلوبة واعتمادها
+                        قبل الانتقال إلى المرحلة التالية.
+                    </p>
+
+                @elseif ($pageState === 'completed')
+
+                    <h3>اكتملت جميع مراحل المشروع</h3>
+
+                    <p>
+                        تم إكمال جميع مراحل التنفيذ المعتمدة.
+                    </p>
+
+                @else
+
+                    <h3>لا توجد مرحلة نشطة حالياً</h3>
+
+                    <p>يرجى مراجعة المشرف الأكاديمي.</p>
+
+                @endif
+
+            </div>
+
+        </section>
+
+
+        {{-- قائمة المراحل --}}
+
+        <section class="stages-list-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-subtitle">
+                        خطة العمل الأكاديمية
+                    </span>
+
+                    <h2>مراحل تنفيذ المشروع</h2>
+
+                </div>
+
+                <span class="members-count">
+                    {{ $stages->count() }} مراحل
                 </span>
 
             </div>
 
-        </div>
+            <div class="stages-grid">
 
-    </section>
+                @foreach ($stages as $stage)
 
+                    @php
+                        $doneCount =
+                            $stage->approved_activities_count;
 
-    <!-- إحصائيات المشروع -->
+                        $totalTasks =
+                            $stage->activities_count;
 
-    <section class="stage-summary-grid">
+                        $percentage =
+                            $stage->status === 'completed'
+                                ? 100
+                                : ($totalTasks > 0
+                                    ? (int) round(
+                                        ($doneCount / $totalTasks) * 100
+                                    )
+                                    : 0);
 
-        <article class="stage-summary-card">
+                        $state = match ($stage->status) {
+                            'completed' => 'completed',
+                            'in_progress' => 'active',
+                            default => 'upcoming',
+                        };
 
-            <span class="stage-summary-icon">✓</span>
+                        $stageStatus = match ($stage->status) {
+                            'completed' => 'مكتملة',
+                            'in_progress' => 'قيد التنفيذ',
+                            default => 'لم تبدأ',
+                        };
 
-            <div>
-                <strong id="completed-stages">1</strong>
-                <span>مراحل مكتملة</span>
-            </div>
+                        $canManage = $isLeader
+                            && $stage->status === 'in_progress';
+                    @endphp
 
-        </article>
+                    <article class="stage-card"
+                             data-state="{{ $state }}">
 
+                        <div class="stage-card-header">
 
-        <article class="stage-summary-card">
+                            <div class="stage-number">
+                                {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
+                            </div>
 
-            <span class="stage-summary-icon">◷</span>
+                            <span class="stage-status"
+                                  data-state="{{ $state }}">
 
-            <div>
-                <strong id="active-stages">1</strong>
-                <span>مراحل قيد التنفيذ</span>
-            </div>
+                                {{ $stageStatus }}
 
-        </article>
+                            </span>
 
-
-        <article class="stage-summary-card">
-
-            <span class="stage-summary-icon">○</span>
-
-            <div>
-                <strong id="upcoming-stages">3</strong>
-                <span>مراحل لم تبدأ</span>
-            </div>
-
-        </article>
-
-    </section>
-
-
-    <!-- المرحلة القادمة -->
-
-    <section class="stage-next-card">
-
-        <div class="stage-next-icon">↗</div>
-
-        <div>
-
-            <span>خطوتك القادمة</span>
-
-            <h3 id="next-stage-title">
-                استكمال مرحلة التصميم
-            </h3>
-
-            <p id="next-stage-description">
-                أكمل المهام المتبقية للانتقال إلى مرحلة البرمجة والتطوير.
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- جميع المراحل -->
-
-    <section class="stages-list-section">
-
-        <div class="section-heading">
-
-            <div>
-
-                <span class="section-subtitle">
-                    خطة العمل الأكاديمية
-                </span>
-
-                <h2>مراحل تنفيذ المشروع</h2>
-
-            </div>
-
-            <span class="members-count">
-                05 مراحل
-            </span>
-
-        </div>
-
-
-        <div class="stages-grid">
-
-            @foreach ($stages as $stage)
-
-                @php
-
-                    $doneCount = count(
-                        array_filter($stage['done'])
-                    );
-
-                    $totalTasks = count($stage['tasks']);
-
-                    $percentage = (int) round(
-                        ($doneCount / $totalTasks) * 100
-                    );
-
-                    $stageStatus = $percentage === 100
-                        ? 'مكتملة'
-                        : ($percentage > 0
-                            ? 'قيد التنفيذ'
-                            : 'لم تبدأ');
-
-                    $state = $percentage === 100
-                        ? 'completed'
-                        : ($percentage > 0
-                            ? 'active'
-                            : 'upcoming');
-
-                @endphp
-
-
-                <article class="stage-card"
-                         data-stage-card
-                         data-state="{{ $state }}">
-
-                    <!-- رأس البطاقة -->
-
-                    <div class="stage-card-header">
-
-                        <div class="stage-number">
-                            {{ $stage['number'] }}
                         </div>
 
-                        <span class="stage-status"
-                              data-stage-status
-                              data-state="{{ $state }}">
 
-                            {{ $stageStatus }}
+                        <div class="stage-card-information">
 
-                        </span>
+                            <h3>{{ $stage->name }}</h3>
 
-                    </div>
+                            <p>{{ $stage->description }}</p>
 
-
-                    <!-- معلومات المرحلة -->
-
-                    <div class="stage-card-information">
-
-                        <h3>{{ $stage['title'] }}</h3>
-
-                        <p>{{ $stage['description'] }}</p>
-
-                    </div>
+                        </div>
 
 
-                    <!-- نسبة الإنجاز -->
+                        <div class="stage-progress-information">
 
-                    <div class="stage-progress-information">
+                            <span>تقدم أنشطة المرحلة</span>
 
-                        <span>تقدم المرحلة</span>
+                            <strong>{{ $percentage }}%</strong>
 
-                        <strong data-stage-percentage>
-                            {{ $percentage }}%
-                        </strong>
+                        </div>
 
-                    </div>
+                        <div class="stage-progress-track">
 
+                            <span style="width: {{ $percentage }}%">
+                            </span>
 
-                    <div class="stage-progress-track">
-
-                        <span data-stage-progress-bar
-                              style="width: {{ $percentage }}%">
-                        </span>
-
-                    </div>
+                        </div>
 
 
-                    <!-- هدف المرحلة -->
+                        <div class="stage-goal">
 
-                    <div class="stage-goal">
+                            <strong>تاريخ البدء</strong>
 
-                        <strong>هدف المرحلة</strong>
+                            <p>
+                                {{ $stage->start_date?->format('Y/m/d') ?? 'لم تبدأ بعد' }}
+                            </p>
 
-                        <p>{{ $stage['goal'] }}</p>
-
-                    </div>
-
-
-                    <!-- المهام -->
-
-                    <div class="stage-tasks-heading">
-
-                        <h4>المهام المطلوبة</h4>
-
-                        <span data-stage-task-count>
-                            {{ $doneCount }}/{{ $totalTasks }}
-                        </span>
-
-                    </div>
+                        </div>
 
 
-                    <div class="stage-task-list">
+                        <div class="stage-tasks-heading">
 
-                        @foreach ($stage['tasks'] as $taskIndex => $task)
+                            <h4>أنشطة المرحلة</h4>
 
-                            <label class="stage-task">
+                            <span>
+                                {{ $doneCount }}/{{ $totalTasks }}
+                            </span>
 
-                                <input
-                                    type="checkbox"
-                                    data-stage-task
-                                    @checked($stage['done'][$taskIndex])>
-
-                                <span>{{ $task }}</span>
-
-                            </label>
-
-                        @endforeach
-
-                    </div>
+                        </div>
 
 
-                    <div class="stage-card-footer">
+                        {{-- الأنشطة الفعلية --}}
 
-                        <span>إنجاز مهام المرحلة</span>
+                        <div class="stage-task-list">
 
-                        <span data-stage-footer-status>
-                            {{ $stageStatus }}
-                        </span>
+                            @forelse ($stage->activities as $activity)
 
-                    </div>
+                                @php
+                                    $isAssigned =
+                                        $activity->student_id === $student->id;
 
-                </article>
+                                    $isActiveStage =
+                                        $stage->status === 'in_progress';
 
-            @endforeach
+                                    $canEdit = $canManage
+                                        && in_array(
+                                            $activity->status,
+                                            ['not_started', 'in_progress'],
+                                            true
+                                        );
+                                @endphp
 
-        </div>
+                                <div class="stage-goal">
 
-    </section>
+                                    <strong>
+                                        {{ $activity->name }}
+                                    </strong>
+
+                                    <p>
+                                        {{ $activity->description }}
+                                    </p>
+
+                                    <p>
+                                        المسؤول:
+                                        {{ $activity->student?->user?->name ?? 'غير مسند' }}
+                                    </p>
+
+                                    <p>
+                                        الحالة:
+                                        {{ $activityLabels[$activity->status] ?? $activity->status }}
+                                    </p>
+
+                                    <p>
+                                        الملفات:
+                                        {{ $activity->files_count }}
+                                    </p>
 
 
-    <!-- ملاحظة ختامية -->
+                                    {{-- تعديل النشاط --}}
 
-    <section class="stage-guidance-card">
+                                    @if ($canEdit)
 
-        <span class="stage-guidance-icon">ⓘ</span>
+                                        <details>
 
-        <div>
+                                            <summary>
+                                                تعديل النشاط
+                                            </summary>
 
-            <h3>تذكير لفريق المشروع</h3>
+                                            <form
+                                                method="POST"
+                                                action="{{ route('student.activities.update', $activity) }}">
 
-            <p>
-                احرصوا على مراجعة المهام وتحديث تقدم العمل
-                باستمرار، والتأكد من إنجاز متطلبات كل مرحلة
-                قبل الانتقال إلى المرحلة التالية.
-            </p>
+                                                @csrf
+                                                @method('PUT')
 
-        </div>
+                                                <div class="form-group">
 
-    </section>
+                                                    <label for="activity-name-{{ $activity->id }}">
+                                                        اسم النشاط
+                                                    </label>
 
+                                                    <input
+                                                        id="activity-name-{{ $activity->id }}"
+                                                        type="text"
+                                                        name="name"
+                                                        value="{{ $activity->name }}"
+                                                        maxlength="150"
+                                                        required>
+
+                                                </div>
+
+                                                <div class="form-group">
+
+                                                    <label for="activity-description-{{ $activity->id }}">
+                                                        وصف النشاط
+                                                    </label>
+
+                                                    <textarea
+                                                        id="activity-description-{{ $activity->id }}"
+                                                        name="description"
+                                                        maxlength="3000"
+                                                        required>{{ $activity->description }}</textarea>
+
+                                                </div>
+
+                                                @if ($activity->status === 'not_started')
+
+                                                    <div class="form-group">
+
+                                                        <label for="activity-student-{{ $activity->id }}">
+                                                            الطالب المسؤول
+                                                        </label>
+
+                                                        <select
+                                                            id="activity-student-{{ $activity->id }}"
+                                                            name="student_id">
+
+                                                            <option value="">
+                                                                غير مسند
+                                                            </option>
+
+                                                            @foreach ($eligibleMembers as $member)
+
+                                                                <option
+                                                                    value="{{ $member->id }}"
+                                                                    @selected($activity->student_id === $member->id)>
+
+                                                                    {{ $member->user->name }}
+
+                                                                </option>
+
+                                                            @endforeach
+
+                                                        </select>
+
+                                                    </div>
+
+                                                @else
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="student_id"
+                                                        value="{{ $activity->student_id }}">
+
+                                                @endif
+
+                                                <button type="submit">
+                                                    حفظ التعديلات
+                                                </button>
+
+                                            </form>
+
+                                        </details>
+
+                                    @endif
+
+
+                                    {{-- بدء تنفيذ النشاط --}}
+
+                                    @if (
+                                        $isAssigned
+                                        && $isActiveStage
+                                        && in_array(
+                                            $activity->status,
+                                            ['not_started', 'revision_required'],
+                                            true
+                                        )
+                                    )
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('student.activities.start', $activity) }}">
+
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button type="submit">
+
+                                                {{ $activity->status === 'revision_required'
+                                                    ? 'بدء تنفيذ التعديلات'
+                                                    : 'بدء النشاط' }}
+
+                                            </button>
+
+                                        </form>
+
+                                    @endif
+
+
+                                    {{-- إرسال النشاط للمراجعة --}}
+
+                                    @if (
+                                        $isAssigned
+                                        && $isActiveStage
+                                        && $activity->status === 'in_progress'
+                                    )
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('student.activities.submit', $activity) }}"
+                                            data-confirm="هل أنت متأكد من إرسال النشاط للمشرف للمراجعة؟">
+
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button type="submit">
+                                                إرسال للمراجعة
+                                            </button>
+
+                                        </form>
+
+                                    @endif
+
+                                </div>
+
+                            @empty
+
+                                <p>
+                                    لا توجد أنشطة مسجلة لهذه المرحلة.
+                                </p>
+
+                            @endforelse
+
+                        </div>
+
+
+                        {{-- إنشاء نشاط بواسطة قائد الفريق --}}
+
+                        @if ($canManage)
+
+                            <div class="stage-goal">
+
+                                <details>
+
+                                    <summary>
+                                        + إضافة نشاط جديد
+                                    </summary>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ route('student.stages.activities.store', $stage) }}">
+
+                                        @csrf
+
+                                        <div class="form-group">
+
+                                            <label for="new-name-{{ $stage->id }}">
+                                                اسم النشاط
+                                            </label>
+
+                                            <input
+                                                id="new-name-{{ $stage->id }}"
+                                                type="text"
+                                                name="name"
+                                                maxlength="150"
+                                                required>
+
+                                        </div>
+
+                                        <div class="form-group">
+
+                                            <label for="new-description-{{ $stage->id }}">
+                                                وصف النشاط
+                                            </label>
+
+                                            <textarea
+                                                id="new-description-{{ $stage->id }}"
+                                                name="description"
+                                                maxlength="3000"
+                                                required></textarea>
+
+                                        </div>
+
+                                        <div class="form-group">
+
+                                            <label for="new-student-{{ $stage->id }}">
+                                                الطالب المسؤول
+                                            </label>
+
+                                            <select
+                                                id="new-student-{{ $stage->id }}"
+                                                name="student_id">
+
+                                                <option value="">
+                                                    غير مسند
+                                                </option>
+
+                                                @foreach ($eligibleMembers as $member)
+
+                                                    <option value="{{ $member->id }}">
+
+                                                        {{ $member->user->name }}
+
+                                                    </option>
+
+                                                @endforeach
+
+                                            </select>
+
+                                        </div>
+
+                                        <button type="submit">
+                                            إنشاء النشاط
+                                        </button>
+
+                                    </form>
+
+                                </details>
+
+                            </div>
+
+                        @endif
+
+
+                        <div class="stage-card-footer">
+
+                            <span>حالة المرحلة</span>
+
+                            <span>{{ $stageStatus }}</span>
+
+                        </div>
+
+                    </article>
+
+                @endforeach
+
+            </div>
+
+        </section>
+
+
+        {{-- التوجيهات --}}
+
+        <section class="stage-guidance-card">
+
+            <span class="stage-guidance-icon">ⓘ</span>
+
+            <div>
+
+                <h3>تذكير لفريق المشروع</h3>
+
+                <p>
+                    يتولى قائد الفريق إنشاء الأنشطة وتوزيعها،
+                    ويتولى الطلاب تنفيذ الأنشطة المسندة إليهم،
+                    بينما يتولى المشرف مراجعتها واعتمادها.
+                    ولا يتم الانتقال إلى المرحلة التالية
+                    إلا بعد إكمال المرحلة الحالية رسمياً.
+                </p>
+
+            </div>
+
+        </section>
+
+    @endif
 
 </div>
 

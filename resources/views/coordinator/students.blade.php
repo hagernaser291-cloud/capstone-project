@@ -5,19 +5,22 @@
 
 @section('content')
 
-<div class="coordinator-students-page" id="coordinator-students-page">
+<div class="coordinator-students-page"
+     id="coordinator-students-page"
+     data-backend="true">
 
     {{-- عنوان الصفحة --}}
     <div class="coordinator-page-heading">
-
         <div>
-            <span class="coordinator-eyebrow">إدارة البيانات الأكاديمية</span>
+            <span class="coordinator-eyebrow">
+                إدارة البيانات الأكاديمية
+            </span>
 
             <h1>إدارة الطلاب</h1>
 
             <p>
-                إدارة بيانات الطلاب الأكاديمية وتسجيلهم وتنظيم ارتباطهم
-                بالأقسام والدفعات الدراسية.
+                إدارة بيانات الطلاب الأكاديمية وتسجيلهم
+                وتنظيم ارتباطهم بالدفعات الدراسية.
             </p>
         </div>
 
@@ -25,11 +28,77 @@
             <span></span>
             إدارة الطلاب
         </span>
-
     </div>
 
+    {{-- رسائل النظام --}}
+    @if(session('success'))
+        <div role="status"
+             style="padding:15px; margin-bottom:20px;
+                    background:#eef5e8; color:#4B5A3C;
+                    border-radius:10px;">
+            {{ session('success') }}
+        </div>
+    @endif
 
-    {{-- بطاقة تعريفية رئيسية --}}
+    @if($errors->any())
+        <div role="alert"
+             style="padding:15px; margin-bottom:20px;
+                    background:#fff0f0; color:#a12626;
+                    border-radius:10px;">
+            @foreach($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- عرض رمز التفعيل --}}
+    @if(session('activation_code'))
+        <section class="students-management-card"
+                 style="margin-bottom:20px;">
+
+            <div class="students-section-heading">
+                <div>
+                    <span class="students-section-eyebrow">
+                        تفعيل حساب الطالب
+                    </span>
+
+                    <h2>رمز التفعيل</h2>
+
+                    <p>
+                        الطالب: {{ session('activation_student') }}
+                    </p>
+                </div>
+            </div>
+
+            <div style="padding:20px; text-align:center;
+                        background:#f5f3ed; border-radius:12px;">
+
+                <strong id="generated-activation-code"
+                        dir="ltr"
+                        style="font-size:32px;
+                               letter-spacing:8px;
+                               color:#4B5A3C;">
+                    {{ session('activation_code') }}
+                </strong>
+
+                <p>صلاحية الرمز 24 ساعة، ويستخدم مرة واحدة.</p>
+
+                <button type="button"
+                        class="students-primary-btn"
+                        id="copy-activation-code">
+                    نسخ رمز التفعيل
+                </button>
+
+                <p style="margin-top:10px;">
+                    سلّم الرمز للطالب المعني بطريقة آمنة.
+                    لن يظهر الرمز نفسه مرة أخرى بعد مغادرة الصفحة.
+                </p>
+
+            </div>
+        </section>
+    @endif
+
+    {{-- البطاقة الرئيسية --}}
     <section class="students-hero">
 
         <div class="students-hero-content">
@@ -41,8 +110,8 @@
             <h2>جميع بيانات الطلاب في مكان واحد</h2>
 
             <p>
-                أضف الطلاب يدوياً أو استورد بيانات الأكاديمية دفعة واحدة،
-                وتابع تسجيلهم وتوزيعهم على الأقسام والدفعات.
+                إدارة طلاب قسم {{ $department->name }}
+                وإصدار رموز التفعيل الخاصة بحساباتهم.
             </p>
 
         </div>
@@ -53,61 +122,52 @@
 
     </section>
 
-
     {{-- الإحصائيات --}}
     <section class="students-stats-grid">
 
         <div class="students-stat-card">
-
             <div class="students-stat-icon">👥</div>
-
             <div>
                 <span>إجمالي الطلاب</span>
-                <strong id="students-total">4</strong>
+                <strong id="students-total">
+                    {{ $totalStudents }}
+                </strong>
             </div>
-
         </div>
 
-
         <div class="students-stat-card">
-
             <div class="students-stat-icon">✓</div>
-
             <div>
                 <span>الطلاب النشطون</span>
-                <strong id="students-active">3</strong>
+                <strong id="students-active">
+                    {{ $activeStudents }}
+                </strong>
             </div>
-
         </div>
 
+        <div class="students-stat-card">
+            <div class="students-stat-icon">◷</div>
+            <div>
+                <span>بانتظار التفعيل</span>
+                <strong id="students-pending">
+                    {{ $pendingStudents }}
+                </strong>
+            </div>
+        </div>
 
         <div class="students-stat-card">
-
             <div class="students-stat-icon">Ⅱ</div>
-
             <div>
                 <span>الحسابات الموقوفة</span>
-                <strong id="students-inactive">1</strong>
+                <strong id="students-inactive">
+                    {{ $inactiveStudents }}
+                </strong>
             </div>
-
-        </div>
-
-
-        <div class="students-stat-card">
-
-            <div class="students-stat-icon">▦</div>
-
-            <div>
-                <span>الأقسام المرتبطة</span>
-                <strong id="students-departments">2</strong>
-            </div>
-
         </div>
 
     </section>
 
-
-    {{-- إدارة وإضافة الطلاب --}}
+    {{-- إدارة الطلاب --}}
     <section class="students-management-card">
 
         <div class="students-section-heading">
@@ -120,13 +180,15 @@
                 <h2>قائمة الطلاب</h2>
 
                 <p>
-                    يمكنك إضافة الطلاب وتعديل بياناتهم واستيراد سجلات الأكاديمية.
+                    تسجيل الطلاب وإصدار رموز التفعيل
+                    ومتابعة حالة الحسابات.
                 </p>
             </div>
 
             <button type="button"
                     class="students-primary-btn"
-                    id="open-student-modal">
+                    id="open-student-modal"
+                    @disabled($batches->isEmpty())>
 
                 <span>＋</span>
                 إضافة طالب جديد
@@ -135,8 +197,14 @@
 
         </div>
 
+        @if($batches->isEmpty())
+            <p style="padding:12px; color:#a12626;">
+                لا توجد دفعات مرتبطة بقسمك.
+                يرجى مراجعة مدير النظام.
+            </p>
+        @endif
 
-        {{-- أدوات الاستيراد والتصدير --}}
+        {{-- الاستيراد والتصدير --}}
         <div class="students-import-export">
 
             <div class="students-import-info">
@@ -147,38 +215,34 @@
                     <strong>إدارة بيانات الأكاديمية</strong>
 
                     <p>
-                        استيراد أو تصدير بيانات الطلاب باستخدام ملفات Excel وCSV.
+                        استيراد وتصدير بيانات الطلاب
+                        باستخدام Excel وCSV — قريباً.
                     </p>
                 </div>
 
             </div>
 
-
             <div class="students-file-actions">
 
                 <button type="button"
                         class="students-import-btn"
-                        id="open-student-import">
-
+                        id="open-student-import"
+                        disabled>
                     <span>↑</span>
                     استيراد ملف
-
                 </button>
-
 
                 <button type="button"
                         class="students-export-btn"
-                        id="export-students-btn">
-
+                        id="export-students-btn"
+                        disabled>
                     <span>↓</span>
                     تصدير البيانات
-
                 </button>
 
             </div>
 
         </div>
-
 
         {{-- البحث والتصفية --}}
         <div class="students-filters">
@@ -193,30 +257,24 @@
 
             </div>
 
-
             <select id="student-department-filter">
-
-                <option value="">جميع الأقسام</option>
-
-                <option value="علوم الحاسوب">علوم الحاسوب</option>
-
-                <option value="تقنية المعلومات">تقنية المعلومات</option>
-
+                <option value="{{ $department->id }}">
+                    {{ $department->name }}
+                </option>
             </select>
-
 
             <select id="student-batch-filter">
 
                 <option value="">جميع الدفعات</option>
 
-                <option value="دفعة 2025">دفعة 2025</option>
-
-                <option value="دفعة 2026">دفعة 2026</option>
-
-                <option value="دفعة 2027">دفعة 2027</option>
+                @foreach($batches as $batch)
+                    <option value="{{ $batch->id }}">
+                        {{ $batch->name }}
+                        — {{ $batch->academicYear->name }}
+                    </option>
+                @endforeach
 
             </select>
-
 
             <select id="student-status-filter">
 
@@ -224,21 +282,22 @@
 
                 <option value="active">نشط</option>
 
+                <option value="pending">
+                    بانتظار التفعيل
+                </option>
+
                 <option value="inactive">موقوف</option>
 
             </select>
 
         </div>
 
-
         <div class="students-results-info">
-
             <span id="students-results">
-                عرض 4 من أصل 4 طلاب
+                عرض {{ $totalStudents }}
+                من أصل {{ $totalStudents }} طلاب
             </span>
-
         </div>
-
 
         {{-- جدول الطلاب --}}
         <div class="students-table-wrapper">
@@ -246,272 +305,145 @@
             <table class="students-table">
 
                 <thead>
-
                     <tr>
-
                         <th>الطالب</th>
-
                         <th>الرقم الجامعي</th>
-
                         <th>البريد الإلكتروني</th>
-
                         <th>القسم الأكاديمي</th>
-
                         <th>الدفعة</th>
-
                         <th>العام الدراسي</th>
-
                         <th>الحالة</th>
-
                         <th>الإجراءات</th>
-
                     </tr>
-
                 </thead>
-
 
                 <tbody id="students-table-body">
 
+                    @foreach($students as $student)
 
-                    {{-- الطالب الأول --}}
-                    <tr
-                        data-student-id="1"
-                        data-student-name="أحمد محمد علي"
-                        data-student-number="2026001"
-                        data-student-email="ahmed@example.com"
-                        data-student-phone="777123456"
-                        data-student-department="علوم الحاسوب"
-                        data-student-batch="دفعة 2026"
-                        data-student-year="2026 / 2027"
-                        data-student-status="active"
-                    >
+                        @php
+                            $status = $student->user->is_active
+                                ? 'active'
+                                : (
+                                    $student->activationCode &&
+                                    $student->activationCode->used_at === null
+                                    ? 'pending'
+                                    : 'inactive'
+                                );
+                        @endphp
 
-                        <td>
-                            <div class="students-name-cell">
+                        <tr
+                            data-student-id="{{ $student->id }}"
+                            data-student-name="{{ $student->user->name }}"
+                            data-student-number="{{ $student->student_number }}"
+                            data-student-email="{{ $student->user->email }}"
+                            data-student-department="{{ $student->batch->department_id }}"
+                            data-student-batch="{{ $student->batch_id }}"
+                            data-student-status="{{ $status }}"
+                        >
 
-                                <div class="students-avatar">أ</div>
+                            <td>
+                                <div class="students-name-cell">
 
-                                <strong>أحمد محمد علي</strong>
+                                    <div class="students-avatar">
+                                        {{ mb_substr($student->user->name, 0, 1) }}
+                                    </div>
 
-                            </div>
-                        </td>
+                                    <strong>
+                                        {{ $student->user->name }}
+                                    </strong>
 
-                        <td>2026001</td>
+                                </div>
+                            </td>
 
-                        <td>ahmed@example.com</td>
+                            <td dir="ltr">
+                                {{ $student->student_number }}
+                            </td>
 
-                        <td>علوم الحاسوب</td>
+                            <td dir="ltr">
+                                {{ $student->user->email }}
+                            </td>
 
-                        <td>دفعة 2026</td>
+                            <td>
+                                {{ $student->batch->department->name }}
+                            </td>
 
-                        <td>2026 / 2027</td>
+                            <td>
+                                {{ $student->batch->name }}
+                            </td>
 
-                        <td>
-                            <span class="student-status active">
-                                نشط
-                            </span>
-                        </td>
+                            <td dir="ltr">
+                                {{ $student->batch->academicYear->name }}
+                            </td>
 
-                        <td>
-                            <div class="students-actions">
+                            <td>
 
-                                <button type="button"
-                                        data-action="edit"
-                                        title="تعديل">
-                                    ✎
-                                </button>
+                                @if($status === 'active')
 
-                                <button type="button"
-                                        data-action="toggle"
-                                        title="إيقاف الحساب">
-                                    Ⅱ
-                                </button>
+                                    <span class="student-status active">
+                                        نشط
+                                    </span>
 
-                            </div>
-                        </td>
+                                @elseif($status === 'pending')
 
-                    </tr>
+                                    <span class="student-status"
+                                          style="background:#fff1df;
+                                                 color:#a85e14;">
+                                        بانتظار التفعيل
+                                    </span>
 
+                                @else
 
-                    {{-- الطالب الثاني --}}
-                    <tr
-                        data-student-id="2"
-                        data-student-name="سارة علي أحمد"
-                        data-student-number="2026002"
-                        data-student-email="sara@example.com"
-                        data-student-phone="777654321"
-                        data-student-department="تقنية المعلومات"
-                        data-student-batch="دفعة 2026"
-                        data-student-year="2026 / 2027"
-                        data-student-status="active"
-                    >
+                                    <span class="student-status inactive">
+                                        موقوف
+                                    </span>
 
-                        <td>
-                            <div class="students-name-cell">
+                                @endif
 
-                                <div class="students-avatar">س</div>
+                            </td>
 
-                                <strong>سارة علي أحمد</strong>
+                            <td>
 
-                            </div>
-                        </td>
+                                <div class="students-actions">
 
-                        <td>2026002</td>
+                                    @if($status === 'pending')
 
-                        <td>sara@example.com</td>
+                                        <form method="POST"
+                                              action="{{ route('coordinator.students.regenerate-code', $student) }}"
+                                              data-regenerate-code>
 
-                        <td>تقنية المعلومات</td>
+                                            @csrf
+                                            @method('PATCH')
 
-                        <td>دفعة 2026</td>
+                                            <button type="submit"
+                                                    title="إعادة إصدار رمز التفعيل"
+                                                    aria-label="إعادة إصدار رمز التفعيل">
+                                                ↻
+                                            </button>
 
-                        <td>2026 / 2027</td>
+                                        </form>
 
-                        <td>
-                            <span class="student-status active">
-                                نشط
-                            </span>
-                        </td>
+                                    @endif
 
-                        <td>
-                            <div class="students-actions">
+                                    <button type="button"
+                                            title="تعديل البيانات — لاحقاً"
+                                            disabled>
+                                        ✎
+                                    </button>
 
-                                <button type="button"
-                                        data-action="edit"
-                                        title="تعديل">
-                                    ✎
-                                </button>
+                                    <button type="button"
+                                            title="إدارة حالة الحساب — لاحقاً"
+                                            disabled>
+                                        Ⅱ
+                                    </button>
 
-                                <button type="button"
-                                        data-action="toggle"
-                                        title="إيقاف الحساب">
-                                    Ⅱ
-                                </button>
+                                </div>
 
-                            </div>
-                        </td>
+                            </td>
 
-                    </tr>
+                        </tr>
 
-
-                    {{-- الطالب الثالث --}}
-                    <tr
-                        data-student-id="3"
-                        data-student-name="محمد خالد حسن"
-                        data-student-number="2025003"
-                        data-student-email="mohammed@example.com"
-                        data-student-phone="777987654"
-                        data-student-department="علوم الحاسوب"
-                        data-student-batch="دفعة 2025"
-                        data-student-year="2025 / 2026"
-                        data-student-status="inactive"
-                    >
-
-                        <td>
-                            <div class="students-name-cell">
-
-                                <div class="students-avatar">م</div>
-
-                                <strong>محمد خالد حسن</strong>
-
-                            </div>
-                        </td>
-
-                        <td>2025003</td>
-
-                        <td>mohammed@example.com</td>
-
-                        <td>علوم الحاسوب</td>
-
-                        <td>دفعة 2025</td>
-
-                        <td>2025 / 2026</td>
-
-                        <td>
-                            <span class="student-status inactive">
-                                موقوف
-                            </span>
-                        </td>
-
-                        <td>
-                            <div class="students-actions">
-
-                                <button type="button"
-                                        data-action="edit"
-                                        title="تعديل">
-                                    ✎
-                                </button>
-
-                                <button type="button"
-                                        data-action="toggle"
-                                        title="تفعيل الحساب">
-                                    ▶
-                                </button>
-
-                            </div>
-                        </td>
-
-                    </tr>
-
-
-                    {{-- الطالب الرابع --}}
-                    <tr
-                        data-student-id="4"
-                        data-student-name="هدى عبدالله صالح"
-                        data-student-number="2027004"
-                        data-student-email="huda@example.com"
-                        data-student-phone="777456789"
-                        data-student-department="تقنية المعلومات"
-                        data-student-batch="دفعة 2027"
-                        data-student-year="2026 / 2027"
-                        data-student-status="active"
-                    >
-
-                        <td>
-                            <div class="students-name-cell">
-
-                                <div class="students-avatar">هـ</div>
-
-                                <strong>هدى عبدالله صالح</strong>
-
-                            </div>
-                        </td>
-
-                        <td>2027004</td>
-
-                        <td>huda@example.com</td>
-
-                        <td>تقنية المعلومات</td>
-
-                        <td>دفعة 2027</td>
-
-                        <td>2026 / 2027</td>
-
-                        <td>
-                            <span class="student-status active">
-                                نشط
-                            </span>
-                        </td>
-
-                        <td>
-                            <div class="students-actions">
-
-                                <button type="button"
-                                        data-action="edit"
-                                        title="تعديل">
-                                    ✎
-                                </button>
-
-                                <button type="button"
-                                        data-action="toggle"
-                                        title="إيقاف الحساب">
-                                    Ⅱ
-                                </button>
-
-                            </div>
-                        </td>
-
-                    </tr>
-
+                    @endforeach
 
                 </tbody>
 
@@ -519,26 +451,22 @@
 
         </div>
 
-
         {{-- حالة عدم وجود نتائج --}}
-        <div class="students-empty-state" id="students-empty" hidden>
+        <div class="students-empty-state"
+             id="students-empty"
+             @if($students->isNotEmpty()) hidden @endif>
 
             <div>🔍</div>
 
             <h3>لا توجد نتائج</h3>
 
-            <p>لم نعثر على طلاب يطابقون معايير البحث.</p>
+            <p>لا توجد سجلات طلاب مطابقة.</p>
 
         </div>
 
-
     </section>
 
-
-    {{-- =====================================
-         نافذة إضافة وتعديل طالب
-    ====================================== --}}
-
+    {{-- نافذة إضافة طالب --}}
     <div class="students-modal-overlay"
          id="student-modal"
          hidden>
@@ -548,11 +476,13 @@
             <div class="students-modal-header">
 
                 <div>
+
                     <span>بيانات الطالب</span>
 
                     <h2 id="student-modal-title">
                         إضافة طالب جديد
                     </h2>
+
                 </div>
 
                 <button type="button"
@@ -563,14 +493,14 @@
 
             </div>
 
+            <form id="student-form"
+                  method="POST"
+                  action="{{ route('coordinator.students.store') }}"
+                  data-reopen="{{ $errors->any() && old('name') !== null ? 'true' : 'false' }}">
 
-            <form id="student-form">
-
-                <input type="hidden" id="student-id">
-
+                @csrf
 
                 <div class="students-form-grid">
-
 
                     <div class="students-form-group">
 
@@ -580,11 +510,13 @@
 
                         <input type="text"
                                id="student-full-name"
+                               name="name"
+                               value="{{ old('name') }}"
                                placeholder="أدخل اسم الطالب الرباعي"
+                               maxlength="255"
                                required>
 
                     </div>
-
 
                     <div class="students-form-group">
 
@@ -594,25 +526,29 @@
 
                         <input type="text"
                                id="student-university-id"
+                               name="student_number"
+                               value="{{ old('student_number') }}"
                                placeholder="مثال: 2026001"
+                               maxlength="255"
                                required>
 
                     </div>
-
 
                     <div class="students-form-group">
 
                         <label for="student-email">
-                            البريد الإلكتروني *
+                            البريد الجامعي *
                         </label>
 
                         <input type="email"
                                id="student-email"
-                               placeholder="student@example.com"
+                               name="email"
+                               value="{{ old('email') }}"
+                               placeholder="student@capstone.test"
+                               maxlength="255"
                                required>
 
                     </div>
-
 
                     <div class="students-form-group">
 
@@ -622,34 +558,26 @@
 
                         <input type="tel"
                                id="student-phone"
+                               name="phone"
+                               value="{{ old('phone') }}"
                                placeholder="رقم الهاتف"
+                               maxlength="20"
                                required>
 
                     </div>
 
-
                     <div class="students-form-group">
 
                         <label for="student-department">
-                            القسم الأكاديمي *
+                            القسم الأكاديمي
                         </label>
 
-                        <select id="student-department" required>
-
-                            <option value="">اختر القسم</option>
-
-                            <option value="علوم الحاسوب">
-                                علوم الحاسوب
-                            </option>
-
-                            <option value="تقنية المعلومات">
-                                تقنية المعلومات
-                            </option>
-
-                        </select>
+                        <input type="text"
+                               id="student-department"
+                               value="{{ $department->name }}"
+                               readonly>
 
                     </div>
-
 
                     <div class="students-form-group">
 
@@ -657,53 +585,42 @@
                             الدفعة *
                         </label>
 
-                        <select id="student-batch" required>
+                        <select id="student-batch"
+                                name="batch_id"
+                                required>
 
                             <option value="">اختر الدفعة</option>
 
-                            <option value="دفعة 2025">
-                                دفعة 2025
-                            </option>
+                            @foreach($batches as $batch)
 
-                            <option value="دفعة 2026">
-                                دفعة 2026
-                            </option>
+                                <option
+                                    value="{{ $batch->id }}"
+                                    data-year="{{ $batch->academicYear->name }}"
+                                    @selected(old('batch_id') == $batch->id)>
 
-                            <option value="دفعة 2027">
-                                دفعة 2027
-                            </option>
+                                    {{ $batch->name }}
+                                    — {{ $batch->academicYear->name }}
+
+                                </option>
+
+                            @endforeach
 
                         </select>
 
                     </div>
-
 
                     <div class="students-form-group">
 
                         <label for="student-academic-year">
-                            العام الدراسي *
+                            العام الدراسي
                         </label>
 
-                        <select id="student-academic-year" required>
-
-                            <option value="">اختر العام الدراسي</option>
-
-                            <option value="2025 / 2026">
-                                2025 / 2026
-                            </option>
-
-                            <option value="2026 / 2027">
-                                2026 / 2027
-                            </option>
-
-                            <option value="2027 / 2028">
-                                2027 / 2028
-                            </option>
-
-                        </select>
+                        <input type="text"
+                               id="student-academic-year"
+                               placeholder="حسب الدفعة المختارة"
+                               readonly>
 
                     </div>
-
 
                     <div class="students-form-group">
 
@@ -711,19 +628,14 @@
                             حالة الحساب
                         </label>
 
-                        <select id="student-status">
-
-                            <option value="active">نشط</option>
-
-                            <option value="inactive">موقوف</option>
-
-                        </select>
+                        <input type="text"
+                               id="student-status"
+                               value="بانتظار التفعيل"
+                               readonly>
 
                     </div>
 
-
                 </div>
-
 
                 <div class="students-modal-actions">
 
@@ -734,132 +646,9 @@
                     </button>
 
                     <button type="submit"
-                            class="students-save-btn">
-                        حفظ بيانات الطالب
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-
-    {{-- =====================================
-         نافذة استيراد ملف الطلاب
-    ====================================== --}}
-
-    <div class="students-modal-overlay"
-         id="student-import-modal"
-         hidden>
-
-        <div class="students-modal students-import-modal">
-
-            <div class="students-modal-header">
-
-                <div>
-                    <span>استيراد البيانات الأكاديمية</span>
-
-                    <h2>استيراد بيانات الطلاب</h2>
-                </div>
-
-                <button type="button"
-                        data-close-student-import
-                        aria-label="إغلاق">
-                    ×
-                </button>
-
-            </div>
-
-
-            <form id="student-import-form">
-
-                <div class="students-import-guide">
-
-                    <div class="students-import-guide-icon">
-                        📊
-                    </div>
-
-                    <h3>أضف بيانات الأكاديمية بسهولة</h3>
-
-                    <p>
-                        قم برفع ملف يحتوي على بيانات الطلاب لاستيرادها
-                        إلى المنصة دفعة واحدة.
-                    </p>
-
-                    <button type="button"
-                            id="download-students-template"
-                            class="students-template-btn">
-
-                        ↓ تحميل نموذج Excel
-
-                    </button>
-
-                </div>
-
-
-                <div class="students-upload-area">
-
-                    <input type="file"
-                           id="student-import-file"
-                           accept=".xlsx,.xls,.csv"
-                           hidden>
-
-                    <label for="student-import-file"
-                           class="students-upload-label">
-
-                        <span class="students-upload-icon">
-                            ↑
-                        </span>
-
-                        <strong>اختر ملف الطلاب</strong>
-
-                        <small>
-                            Excel أو CSV
-                        </small>
-
-                        <span id="student-selected-file">
-                            لم يتم اختيار ملف بعد
-                        </span>
-
-                    </label>
-
-                </div>
-
-
-                <div class="students-import-notice">
-
-                    <strong>ملاحظة مهمة</strong>
-
-                    <p>
-                        يجب أن يحتوي الملف على الاسم الرباعي،
-                        الرقم الجامعي، البريد الإلكتروني، رقم الهاتف،
-                        القسم، الدفعة، والعام الدراسي.
-                    </p>
-
-                </div>
-
-
-                <div id="student-import-summary"
-                     class="students-import-summary"
-                     hidden>
-                </div>
-
-
-                <div class="students-modal-actions">
-
-                    <button type="button"
-                            class="students-cancel-btn"
-                            data-close-student-import>
-                        إلغاء
-                    </button>
-
-                    <button type="submit"
                             class="students-save-btn"
-                            id="confirm-student-import">
-                        استيراد بيانات الطلاب
+                            @disabled($batches->isEmpty())>
+                        حفظ وإصدار رمز التفعيل
                     </button>
 
                 </div>
@@ -869,7 +658,6 @@
         </div>
 
     </div>
-
 
 </div>
 

@@ -5,74 +5,95 @@
 
     $menus = [
 
+        // قائمة المدير العام
+
         'admin' => [
-
-    [
-        'label' => 'لوحة التحكم',
-        'url' => '/admin/dashboard',
-        'active' => request()->routeIs('admin.dashboard')
-    ],
-
-    [
-    'label' => 'الأعوام الدراسية',
-    'url' => route('admin.academic-years'),
-    'active' => request()->routeIs('admin.academic-years')
-],
-
-    [
-    'label' => 'الأقسام الأكاديمية',
-    'url' => route('admin.departments'),
-    'active' => request()->routeIs('admin.departments')
-],
-
-    [
-    'label' => 'الدفع',
-    'url' => route('admin.batches'),
-    'active' => request()->routeIs('admin.batches')
-],
-
-    [
-    'label' => 'المنسقون',
-    'url' => route('admin.coordinators'),
-    'active' => request()->routeIs('admin.coordinators')
-],
-
-],
-        'student' => [
 
             [
                 'label' => 'لوحة التحكم',
-                'url' => '/student/dashboard',
-                'active' => request()->is('student/dashboard')
+                'url' => '/admin/dashboard',
+                'active' => request()->routeIs('admin.dashboard')
             ],
 
             [
-                'label' => 'فريقي',
-                'url' => '/student/team',
-                'active' => request()->is('student/team*')
+                'label' => 'الأعوام الدراسية',
+                'url' => route('admin.academic-years'),
+                'active' => request()->routeIs('admin.academic-years')
             ],
 
-           ['label' => 'فكرة المشروع', 'url' => '/student/idea', 'active' => request()->routeIs('student.idea', 'student.supervisors')],
-
-            ['label' => 'المقترح', 'url' => '/student/proposal', 'active' => request()->routeIs('student.proposal')],
-
-            
-            ['label' => 'مراحل المشروع', 'url' => '/student/stages', 'active' => request()->routeIs('student.stages')],
-
-
-            
-            ['label' => 'الملفات', 'url' => '/student/files', 'active' => request()->routeIs('student.files')],
-
-
-            ['label' => 'الإشعارات', 'url' => route('student.notifications'), 'active' => request()->routeIs('student.notifications')],
             [
-    'label' => 'الملف الشخصي',
-    'url' => route('student.profile'),
-    'active' => request()->routeIs('student.profile')
-],
+                'label' => 'الأقسام الأكاديمية',
+                'url' => route('admin.departments'),
+                'active' => request()->routeIs('admin.departments')
+            ],
+
+            [
+                'label' => 'الدفعات',
+                'url' => route('admin.batches'),
+                'active' => request()->routeIs('admin.batches')
+            ],
+
+            [
+                'label' => 'المنسقون',
+                'url' => route('admin.coordinators'),
+                'active' => request()->routeIs('admin.coordinators')
+            ],
 
         ],
 
+
+        // قائمة الطالب
+
+        // قائمة الطالب
+
+'student' => [
+
+    [
+        'label' => 'لوحة التحكم',
+        'url' => route('student.dashboard'),
+        'active' => request()->routeIs('student.dashboard')
+    ],
+
+    [
+        'label' => 'فريقي',
+        'url' => route('student.team'),
+        'active' => request()->routeIs('student.team*')
+    ],
+
+    [
+    'label' => 'طلب الإشراف',
+    'url' => route('student.supervisors'),
+    'active' => request()->routeIs('student.supervisors*')
+],
+
+   [
+    'label' => 'مراحل المشروع',
+    'url' => route('student.stages'),
+    'active' => request()->routeIs('student.stages*')
+],
+
+    [
+        'label' => 'الملفات',
+        'url' => route('student.files'),
+        'active' => request()->routeIs('student.files')
+    ],
+
+    [
+        'label' => 'الإشعارات',
+        'url' => route('student.notifications'),
+        'active' => request()->routeIs('student.notifications')
+    ],
+
+    [
+        'label' => 'الملف الشخصي',
+        'url' => route('student.profile'),
+        'active' => request()->routeIs('student.profile')
+    ],
+
+],
+
+
+        // قائمة المشرف الأكاديمي
 
         'supervisor' => [
 
@@ -89,9 +110,9 @@
             ],
 
             [
-               'label' => 'مشاريعي',
-               'url' => route('supervisor.projects'),
-               'active' => request()->routeIs('supervisor.projects*')
+                'label' => 'مشاريعي',
+                'url' => route('supervisor.projects'),
+                'active' => request()->routeIs('supervisor.projects*')
             ],
 
             [
@@ -100,7 +121,7 @@
                 'active' => request()->routeIs('supervisor.reviews')
             ],
 
-           [
+            [
                 'label' => 'الملاحظات',
                 'url' => route('supervisor.notes'),
                 'active' => request()->routeIs('supervisor.notes')
@@ -111,6 +132,7 @@
                 'url' => route('supervisor.notifications'),
                 'active' => request()->routeIs('supervisor.notifications')
             ],
+
             [
                 'label' => 'الملف الشخصي',
                 'url' => route('supervisor.profile'),
@@ -120,6 +142,8 @@
         ],
 
 
+        // قائمة المنسق الأكاديمي
+
         'coordinator' => [
 
             [
@@ -127,31 +151,52 @@
                 'url' => '/coordinator/dashboard',
                 'active' => request()->is('coordinator/dashboard')
             ],
-             [
-        'label' => 'إدارة الطلاب',
-        'url' => '/coordinator/students',
-        'active' => request()->is('coordinator/students*')
-    ],
 
+            [
+                'label' => 'إدارة الطلاب',
+                'url' => '/coordinator/students',
+                'active' => request()->is('coordinator/students*')
+            ],
 
-            ['label' => 'الفرق', 'disabled' => true],
+            [
+                'label' => 'الفرق',
+                'disabled' => true
+            ],
 
-            ['label' => 'المشاريع', 'disabled' => true],
+            [
+                'label' => 'المشاريع',
+                'disabled' => true
+            ],
 
-            ['label' => 'المشرفون', 'disabled' => true],
+            [
+                'label' => 'المشرفون',
+                'disabled' => true
+            ],
 
-            ['label' => 'المقترحات', 'disabled' => true],
+            [
+                'label' => 'المقترحات',
+                'disabled' => true
+            ],
 
-            ['label' => 'التقارير', 'disabled' => true],
+            [
+                'label' => 'التقارير',
+                'disabled' => true
+            ],
 
-            ['label' => 'الإشعارات', 'disabled' => true],
+            [
+                'label' => 'الإشعارات',
+                'disabled' => true
+            ],
 
         ],
 
     ];
 
 
+    // أسماء الأدوار
+
     $roleNames = [
+
         'admin' => 'مدير النظام',
 
         'student' => 'الطالب',
@@ -162,6 +207,8 @@
 
     ];
 
+
+    // تحديد القائمة المناسبة للدور
 
     $currentMenus = $menus[$role] ?? $menus['student'];
 
@@ -176,7 +223,9 @@
     <a href="{{ url('/') }}" class="dashboard-brand">
 
         <span class="dashboard-logo">
+
             <span>Ca</span>pstone
+
         </span>
 
         <small>منصة إدارة مشاريع التخرج</small>
@@ -187,7 +236,8 @@
 
     <!-- القائمة الأفقية -->
 
-    <nav class="dashboard-nav" aria-label="القائمة الرئيسية">
+    <nav class="dashboard-nav"
+         aria-label="القائمة الرئيسية">
 
         @foreach ($currentMenus as $item)
 
@@ -221,29 +271,71 @@
 
     <div class="dashboard-user">
 
+
+        <!-- رمز المستخدم -->
+
         <div class="dashboard-user-avatar">
 
             {{ $role === 'student' ? 'ط' :
-   ($role === 'supervisor' ? 'م' :
-   ($role === 'coordinator' ? 'ن' : 'إ')) }}
+               ($role === 'supervisor' ? 'م' :
+               ($role === 'coordinator' ? 'ن' : 'إ')) }}
 
         </div>
 
 
+
+        <!-- اسم المستخدم ودوره -->
+
         <div class="dashboard-user-info">
 
-            <strong>مرحباً بك</strong>
+            <strong>
+
+                {{ auth()->user()?->name ?? 'مرحباً بك' }}
+
+            </strong>
 
             <small>
+
                 {{ $roleNames[$role] ?? 'مستخدم' }}
+
             </small>
 
         </div>
 
 
-        <a href="{{ url('/') }}" class="dashboard-home-link">
+
+        <!-- العودة إلى الرئيسية -->
+
+        <a href="{{ url('/') }}"
+           class="dashboard-home-link">
+
             الرئيسية
+
         </a>
+
+
+
+        <!-- تسجيل الخروج الحقيقي -->
+
+        @auth
+
+            <form method="POST"
+                  action="{{ route('auth.logout') }}"
+                  class="dashboard-logout-form">
+
+                @csrf
+
+                <button type="submit"
+                        class="dashboard-logout-btn">
+
+                    تسجيل الخروج
+
+                </button>
+
+            </form>
+
+        @endauth
+
 
     </div>
 

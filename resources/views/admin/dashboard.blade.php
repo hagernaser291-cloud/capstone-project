@@ -10,7 +10,7 @@
 
         [
             'title' => 'الأعوام الدراسية',
-            'count' => 3,
+            'count' => $totalAcademicYears,
             'icon' => '📅',
             'description' => 'إضافة الأعوام الدراسية وتحديد العام الدراسي النشط.',
             'route' => 'admin.academic-years',
@@ -19,7 +19,7 @@
 
         [
             'title' => 'الأقسام الأكاديمية',
-            'count' => 4,
+            'count' => $totalDepartments,
             'icon' => '🏛',
             'description' => 'إضافة الأقسام الأكاديمية وتنظيم بياناتها.',
             'route' => 'admin.departments',
@@ -28,7 +28,7 @@
 
         [
             'title' => 'الدفعات',
-            'count' => 8,
+            'count' => $totalBatches,
             'icon' => '🎓',
             'description' => 'إضافة الدفعات وربطها بالأقسام والأعوام الدراسية.',
             'route' => 'admin.batches',
@@ -37,7 +37,7 @@
 
         [
             'title' => 'المنسقون الأكاديميون',
-            'count' => 4,
+            'count' => $totalCoordinators,
             'icon' => '👥',
             'description' => 'إضافة المنسقين الأكاديميين وتحديد الأقسام المسؤولين عنها.',
             'route' => 'admin.coordinators',
@@ -69,14 +69,36 @@
 
             <span>العام الدراسي الحالي</span>
 
-            <h2 dir="ltr">2026 - 2027</h2>
+            @if ($currentAcademicYear)
 
-            <p>إدارة وتنظيم البيانات الأكاديمية للمنصة.</p>
+                <h2 dir="ltr">
+                    {{ $currentAcademicYear->name }}
+                </h2>
+
+                <p>إدارة وتنظيم البيانات الأكاديمية للمنصة.</p>
+
+            @else
+
+                <h2>لا يوجد عام دراسي نشط</h2>
+
+                <p>يرجى تفعيل أحد الأعوام الدراسية من صفحة إدارة الأعوام.</p>
+
+            @endif
 
         </div>
 
         <span class="admin-year-status">
-            العام الدراسي النشط
+
+            @if ($currentAcademicYear)
+
+                العام الدراسي النشط
+
+            @else
+
+                لم يتم تحديد عام نشط
+
+            @endif
+
         </span>
 
     </div>

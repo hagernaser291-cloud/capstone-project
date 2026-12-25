@@ -5,46 +5,8 @@
 
 @section('content')
 
-@php
-
-    // بيانات تجريبية للواجهة
-
-    $years = [
-        [
-            'id' => 1,
-            'name' => '2024 / 2025',
-            'start' => '2024-09-01',
-            'end' => '2025-06-30',
-            'status' => 'inactive',
-        ],
-        [
-            'id' => 2,
-            'name' => '2025 / 2026',
-            'start' => '2025-09-01',
-            'end' => '2026-06-30',
-            'status' => 'inactive',
-        ],
-        [
-            'id' => 3,
-            'name' => '2026 / 2027',
-            'start' => '2026-09-01',
-            'end' => '2027-06-30',
-            'status' => 'active',
-        ],
-    ];
-
-    $totalYears = count($years);
-
-    $activeYears = collect($years)
-        ->where('status', 'active')
-        ->count();
-
-    $inactiveYears = $totalYears - $activeYears;
-
-@endphp
-
-
-<div id="academic-years-page">
+<div id="academic-years-page"
+     data-backend="true">
 
     {{-- عنوان الصفحة --}}
 
@@ -81,10 +43,24 @@
 
             <span>العام الدراسي المعتمد حالياً</span>
 
-            <h2 id="ay-current-name">2026 / 2027</h2>
+            <h2 id="ay-current-name">
+
+                {{ $currentAcademicYear?->name ?? 'لا يوجد عام دراسي نشط' }}
+
+            </h2>
 
             <p>
-                هذا هو العام الدراسي النشط في منصة Capstone.
+
+                @if ($currentAcademicYear)
+
+                    هذا هو العام الدراسي النشط في منصة Capstone.
+
+                @else
+
+                    يرجى إضافة عام دراسي وتفعيله من قائمة الأعوام.
+
+                @endif
+
             </p>
 
         </div>
@@ -96,7 +72,7 @@
     </section>
 
 
-    {{-- الإحصائيات --}}
+    {{-- الإحصائيات الحقيقية --}}
 
     <section class="ay-stats">
 
@@ -105,8 +81,13 @@
             <div class="ay-stat-icon">01</div>
 
             <div>
-                <strong id="ay-total">{{ $totalYears }}</strong>
+
+                <strong id="ay-total">
+                    {{ $totalAcademicYears }}
+                </strong>
+
                 <span>إجمالي الأعوام الدراسية</span>
+
             </div>
 
         </article>
@@ -117,8 +98,13 @@
             <div class="ay-stat-icon active-icon">02</div>
 
             <div>
-                <strong id="ay-active">{{ $activeYears }}</strong>
+
+                <strong id="ay-active">
+                    {{ $activeAcademicYears }}
+                </strong>
+
                 <span>الأعوام النشطة</span>
+
             </div>
 
         </article>
@@ -129,8 +115,13 @@
             <div class="ay-stat-icon inactive-icon">03</div>
 
             <div>
-                <strong id="ay-inactive">{{ $inactiveYears }}</strong>
+
+                <strong id="ay-inactive">
+                    {{ $inactiveAcademicYears }}
+                </strong>
+
                 <span>الأعوام غير النشطة</span>
+
             </div>
 
         </article>
@@ -171,6 +162,59 @@
         </div>
 
 
+        {{-- رسائل النجاح --}}
+
+        @if (session('success'))
+
+            <div class="ay-feedback success"
+                 role="status"
+                 style="display: block; color: #4B5A3C;">
+
+                {{ session('success') }}
+
+            </div>
+
+        @endif
+
+
+        {{-- رسائل الأخطاء --}}
+
+        @if (session('error'))
+
+            <div class="ay-feedback error"
+                 role="alert"
+                 style="display: block; color: #B91C1C;">
+
+                {{ session('error') }}
+
+            </div>
+
+        @endif
+
+
+        {{-- أخطاء التحقق من البيانات --}}
+
+        @if ($errors->any())
+
+            <div class="ay-feedback error"
+                 role="alert"
+                 style="display: block; color: #B91C1C;">
+
+                <ul>
+
+                    @foreach ($errors->all() as $error)
+
+                        <li>{{ $error }}</li>
+
+                    @endforeach
+
+                </ul>
+
+            </div>
+
+        @endif
+
+
         {{-- البحث والتصفية --}}
 
         <div class="ay-toolbar">
@@ -192,11 +236,17 @@
             <select id="ay-filter"
                     aria-label="تصفية الأعوام">
 
-                <option value="all">جميع الأعوام</option>
+                <option value="all">
+                    جميع الأعوام
+                </option>
 
-                <option value="active">الأعوام النشطة</option>
+                <option value="active">
+                    الأعوام النشطة
+                </option>
 
-                <option value="inactive">الأعوام غير النشطة</option>
+                <option value="inactive">
+                    الأعوام غير النشطة
+                </option>
 
             </select>
 
@@ -230,69 +280,140 @@
 
                 <tbody id="ay-table-body">
 
-                    @foreach ($years as $year)
+                    @foreach ($academicYears as $year)
+
+                        @php
+
+                            $status = $year->is_active
+                                ? 'active'
+                                : 'inactive';
+
+                        @endphp
+
 
                         <tr
                             data-year-row
-                            data-id="{{ $year['id'] }}"
-                            data-name="{{ $year['name'] }}"
-                            data-start="{{ $year['start'] }}"
-                            data-end="{{ $year['end'] }}"
-                            data-status="{{ $year['status'] }}"
+                            data-id="{{ $year->id }}"
+                            data-name="{{ $year->name }}"
+                            data-start="{{ $year->start_date->format('Y-m-d') }}"
+                            data-end="{{ $year->end_date->format('Y-m-d') }}"
+                            data-status="{{ $status }}"
+                            data-update-url="{{ route('admin.academic-years.update', $year) }}"
                         >
 
+                            {{-- اسم العام --}}
+
                             <td>
+
                                 <strong class="ay-year-name">
-                                    {{ $year['name'] }}
+
+                                    {{ $year->name }}
+
                                 </strong>
+
                             </td>
 
-                            <td>{{ $year['start'] }}</td>
 
-                            <td>{{ $year['end'] }}</td>
+                            {{-- تاريخ البداية --}}
 
                             <td>
 
-                                <span class="ay-badge {{ $year['status'] }}"
+                                {{ $year->start_date->format('Y-m-d') }}
+
+                            </td>
+
+
+                            {{-- تاريخ النهاية --}}
+
+                            <td>
+
+                                {{ $year->end_date->format('Y-m-d') }}
+
+                            </td>
+
+
+                            {{-- الحالة --}}
+
+                            <td>
+
+                                <span class="ay-badge {{ $status }}"
                                       data-status-label>
 
-                                    {{ $year['status'] === 'active' ? 'نشط' : 'غير نشط' }}
+                                    {{ $year->is_active ? 'نشط' : 'غير نشط' }}
 
                                 </span>
 
                             </td>
 
+
+                            {{-- الإجراءات --}}
+
                             <td>
 
                                 <div class="ay-actions">
 
+
+                                    {{-- تعديل العام الدراسي --}}
+
                                     <button type="button"
                                             class="ay-action edit"
                                             data-action="edit"
-                                            title="تعديل">
+                                            title="تعديل"
+                                            aria-label="تعديل العام الدراسي">
 
                                         ✎
 
                                     </button>
 
-                                    <button type="button"
-                                            class="ay-action activate"
-                                            data-action="activate"
-                                            title="تفعيل العام"
-                                            @if ($year['status'] === 'active') disabled @endif>
 
-                                        ✓
+                                    {{-- تفعيل العام الدراسي --}}
 
-                                    </button>
+                                    <form method="POST"
+                                          action="{{ route('admin.academic-years.activate', $year) }}"
+                                          class="ay-action-form"
+                                          data-activate-year
+                                          style="margin: 0; display: inline-flex;">
 
-                                    <button type="button"
-                                            class="ay-action delete"
-                                            data-action="delete"
-                                            title="حذف">
+                                        @csrf
 
-                                        ×
+                                        @method('PATCH')
 
-                                    </button>
+                                        <button type="submit"
+                                                class="ay-action activate"
+                                                title="تفعيل العام"
+                                                aria-label="تفعيل العام الدراسي"
+                                                @disabled($year->is_active)>
+
+                                            ✓
+
+                                        </button>
+
+                                    </form>
+
+
+                                    {{-- حذف العام الدراسي --}}
+
+                                    <form method="POST"
+                                          action="{{ route('admin.academic-years.destroy', $year) }}"
+                                          class="ay-action-form"
+                                          data-delete-year
+                                          style="margin: 0; display: inline-flex;">
+
+                                        @csrf
+
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                                class="ay-action delete"
+                                                title="{{ $year->is_active ? 'لا يمكن حذف العام النشط' : ($year->batches_count > 0 ? 'العام مرتبط بدفعات' : 'حذف') }}"
+                                                aria-label="حذف العام الدراسي"
+                                                @disabled($year->is_active || $year->batches_count > 0)>
+
+                                            ×
+
+                                        </button>
+
+                                    </form>
 
                                 </div>
 
@@ -311,30 +432,49 @@
 
         {{-- حالة عدم وجود نتائج --}}
 
-        <div class="ay-empty" id="ay-empty" hidden>
+        <div class="ay-empty"
+             id="ay-empty"
+             @if ($academicYears->isNotEmpty()) hidden @endif>
 
             <span>📅</span>
 
             <h3>لا توجد أعوام دراسية</h3>
 
             <p>
-                لم يتم العثور على أعوام مطابقة للبحث.
+
+                @if ($academicYears->isEmpty())
+
+                    لم تتم إضافة أي أعوام دراسية حتى الآن.
+
+                @else
+
+                    لم يتم العثور على أعوام مطابقة للبحث.
+
+                @endif
+
             </p>
 
         </div>
 
 
+        {{-- معلومات الجدول --}}
+
         <div class="ay-footer">
 
             <span id="ay-results">
-                عرض {{ $totalYears }} أعوام دراسية
+
+                عرض {{ $totalAcademicYears }} أعوام دراسية
+
             </span>
 
             <span>
+
                 يمكن تفعيل عام دراسي واحد فقط.
+
             </span>
 
         </div>
+
 
         <p class="ay-feedback"
            id="ay-feedback"
@@ -369,10 +509,13 @@
                     </span>
 
                     <h2 id="ay-modal-title">
+
                         إضافة عام دراسي جديد
+
                     </h2>
 
                 </div>
+
 
                 <button type="button"
                         class="ay-close"
@@ -386,43 +529,107 @@
             </div>
 
 
-            <form id="ay-form">
+            {{-- نموذج الإضافة والتعديل --}}
 
-                <input type="hidden" id="ay-edit-id">
+            <form id="ay-form"
+                  method="POST"
+                  action="{{ route('admin.academic-years.store') }}"
+                  data-store-url="{{ route('admin.academic-years.store') }}"
+                  data-has-errors="{{ $errors->any() ? '1' : '0' }}">
 
+                @csrf
+
+
+                {{-- تحديد نوع العملية --}}
+
+                <input type="hidden"
+                       name="_method"
+                       id="ay-method"
+                       value="PUT"
+                       disabled>
+
+
+                {{-- رقم العام عند التعديل --}}
+
+                <input type="hidden"
+                       name="academic_year_id"
+                       id="ay-edit-id"
+                       value="{{ old('academic_year_id') }}">
+
+
+                {{-- حالة العام الدراسي --}}
+
+                <input type="hidden"
+                       name="is_active"
+                       id="ay-is-active"
+                       value="{{ old('is_active', 0) }}">
+
+
+                {{-- اسم العام الدراسي --}}
 
                 <div class="ay-form-group">
 
                     <label for="ay-name">
+
                         اسم العام الدراسي
                         <b>*</b>
+
                     </label>
 
                     <input
                         type="text"
+                        name="name"
                         id="ay-name"
+                        value="{{ old('name') }}"
                         placeholder="مثال: 2027 / 2028"
-                        maxlength="30"
+                        maxlength="255"
                         required
                     >
+
+                    @error('name')
+
+                        <small style="color: #B91C1C;">
+
+                            {{ $message }}
+
+                        </small>
+
+                    @enderror
 
                 </div>
 
 
+                {{-- التواريخ --}}
+
                 <div class="ay-form-grid">
+
 
                     <div class="ay-form-group">
 
                         <label for="ay-start">
+
                             تاريخ البداية
                             <b>*</b>
+
                         </label>
 
                         <input
                             type="date"
+                            name="start_date"
                             id="ay-start"
+                            value="{{ old('start_date') }}"
                             required
                         >
+
+                        @error('start_date')
+
+                            <small style="color: #B91C1C;">
+
+                                {{ $message }}
+
+                            </small>
+
+                        @enderror
 
                     </div>
 
@@ -430,32 +637,52 @@
                     <div class="ay-form-group">
 
                         <label for="ay-end">
+
                             تاريخ النهاية
                             <b>*</b>
+
                         </label>
 
                         <input
                             type="date"
+                            name="end_date"
                             id="ay-end"
+                            value="{{ old('end_date') }}"
                             required
                         >
+
+                        @error('end_date')
+
+                            <small style="color: #B91C1C;">
+
+                                {{ $message }}
+
+                            </small>
+
+                        @enderror
 
                     </div>
 
                 </div>
 
 
+                {{-- ملاحظة التفعيل --}}
+
                 <div class="ay-info-note">
 
                     <span>ⓘ</span>
 
-                    <p>
+                    <p id="ay-info-text">
+
                         عند إضافة عام دراسي جديد، سيكون غير نشط
                         حتى تقوم بتفعيله من قائمة الأعوام.
+
                     </p>
 
                 </div>
 
+
+                {{-- أزرار النموذج --}}
 
                 <div class="ay-modal-actions">
 
@@ -466,6 +693,7 @@
                         حفظ البيانات
 
                     </button>
+
 
                     <button type="button"
                             class="ay-cancel-button"

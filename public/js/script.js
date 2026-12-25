@@ -214,8 +214,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     initAuthPortal();
 
-    initAccountRole();
-
     initPasswordValidation();
 
     initDemoForms();
@@ -223,147 +221,67 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 /* ==========================================
-   صفحة إدارة الفريق Team Page
+   إدارة الفريق - Backend
 ========================================== */
 
-(() => {
+document.addEventListener('DOMContentLoaded', function () {
+    const page = document.getElementById('student-team-backend');
+    const details = document.getElementById('student-team-details-backend');
 
-    const teamPage = document.querySelector('.team-page');
+    function showPanel(panel) {
+        if (!panel) return;
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 
-    // التأكد من أننا داخل صفحة الفريق
-    if (!teamPage) return;
+    if (page) {
+        const panels = page.querySelectorAll('.team-form-panel');
 
-
-    const panels = teamPage.querySelectorAll('.team-form-panel');
-
-
-    // فتح نموذج الإنشاء أو الانضمام
-    teamPage.querySelectorAll('[data-team-panel]').forEach(button => {
-
-        button.addEventListener('click', () => {
-
-            const selected = button.dataset.teamPanel;
-
-            panels.forEach(panel => {
-
-                panel.hidden = panel.id !== `team-${selected}-panel`;
-
+        page.querySelectorAll('[data-team-panel]').forEach(button => {
+            button.addEventListener('click', () => {
+                const target = page.querySelector(
+                    button.dataset.teamPanel === 'create'
+                        ? '#team-create-panel' : '#team-join-panel'
+                );
+                panels.forEach(panel => { panel.hidden = panel !== target; });
+                showPanel(target);
             });
+        });
 
-            const target = document.getElementById(`team-${selected}-panel`);
+        page.querySelectorAll('[data-close-panel]').forEach(button => {
+            button.addEventListener('click', () => {
+                const panel = button.closest('.team-form-panel');
+                if (panel) panel.hidden = true;
+            });
+        });
+    }
 
-            if (target) {
+    if (details) {
+        const panel = details.querySelector('#team-edit-panel');
+        details.querySelector('#open-team-edit-panel')
+            ?.addEventListener('click', () => showPanel(panel));
 
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
-                });
+        ['#close-team-edit-panel', '#cancel-team-edit'].forEach(selector => {
+            details.querySelector(selector)?.addEventListener('click', () => {
+                if (panel) panel.hidden = true;
+            });
+        });
+    }
 
+    const root = page || details;
+    if (!root) return;
+
+    root.querySelectorAll('form[data-confirm]').forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!window.confirm(form.dataset.confirm)) {
+                event.preventDefault();
             }
-
         });
-
     });
 
-
-    // إغلاق النماذج
-    teamPage.querySelectorAll('[data-close-panel]').forEach(button => {
-
-        button.addEventListener('click', () => {
-
-            panels.forEach(panel => {
-                panel.hidden = true;
-            });
-
-        });
-
-    });
-
-
-    // تجربة نموذج إنشاء الفريق
-    const createForm = document.getElementById('create-team-form');
-
-    if (createForm) {
-
-        createForm.addEventListener('submit', event => {
-
-            event.preventDefault();
-
-            const feedback = document.getElementById('team-create-feedback');
-
-            feedback.textContent =
-                'تم استلام بيانات الفريق في الواجهة التجريبية. سيتم تفعيل إنشاء الفريق فعلياً عند ربط قاعدة البيانات.';
-
-            feedback.hidden = false;
-
-        });
-
-    }
-
-
-    // تجربة نموذج الانضمام إلى فريق
-    const joinForm = document.getElementById('join-team-form');
-
-    if (joinForm) {
-
-        joinForm.addEventListener('submit', event => {
-
-            event.preventDefault();
-
-            const feedback = document.getElementById('team-join-feedback');
-
-            feedback.textContent =
-                'تم استلام رمز الدعوة في الواجهة التجريبية. سيتم التحقق من الرمز وإرسال طلب الانضمام عند ربط قاعدة البيانات.';
-
-            feedback.hidden = false;
-
-        });
-
-    }
-
-})();
-
-/* ==========================================
-   نسخ رمز دعوة الفريق
-========================================== */
-
-(() => {
-
-    const copyButton = document.getElementById('copy-team-code');
-
-    if (!copyButton) return;
-
-    copyButton.addEventListener('click', async () => {
-
-        const code = document
-            .getElementById('team-invitation-code')
-            .textContent.trim();
-
-        const feedback = document.getElementById('copy-code-feedback');
-
-        try {
-
-            await navigator.clipboard.writeText(code);
-
-            feedback.textContent = 'تم نسخ رمز الدعوة بنجاح.';
-
-        } catch (error) {
-
-            feedback.textContent =
-                'تعذر النسخ التلقائي. يمكنك تحديد الرمز ونسخه يدوياً.';
-
-        }
-
-        feedback.hidden = false;
-        const previewLink = document.getElementById('team-preview-link');
-
-                  if (previewLink) {
-                     previewLink.hidden = false;
-                  }
-
-    });
-
-})();
+    // التحقق النهائي والحفظ من مسؤولية Laravel.
+    // لا نمنع إرسال نماذج الفريق الفعلية.
+});
 
 /* ==========================================
    صفحة تقديم فكرة المشروع
@@ -486,327 +404,71 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 /* ==========================================
-   صفحة اختيار المشرف الأكاديمي
+   صفحة اختيار المشرف الأكاديمي - Backend
 ========================================== */
 
-(() => {
-
-    const page = document.querySelector('.supervisors-page');
-
-    // التأكد من وجود الصفحة
+document.addEventListener('DOMContentLoaded', () => {
+    const page = document.getElementById('student-supervisors-backend');
     if (!page) return;
 
+    const search = page.querySelector('#backend-supervisor-search');
+    const cards = [...page.querySelectorAll('[data-backend-supervisor-card]')];
+    const buttons = [...page.querySelectorAll('[data-backend-select-supervisor]')];
+    const noResults = page.querySelector('#backend-supervisor-no-results');
+    const confirmCard = page.querySelector('#backend-supervisor-confirm-card');
+    const form = page.querySelector('#backend-supervision-request-form');
+    const selectedId = page.querySelector('#backend-selected-supervisor-id');
+    const selectedName = page.querySelector('#backend-selected-supervisor-name');
+    const selectedSpecialty = page.querySelector('#backend-selected-supervisor-specialty');
+    const cancel = page.querySelector('#backend-cancel-supervisor-selection');
 
-    const search =
-        document.getElementById('supervisor-search');
-
-    const cards =
-        page.querySelectorAll('[data-supervisor-card]');
-
-    const selectButtons =
-        page.querySelectorAll('[data-select-supervisor]');
-
-    const noResults =
-        document.getElementById('supervisor-no-results');
-
-    const confirmCard =
-        document.getElementById('supervisor-confirm-card');
-
-    const selectedName =
-        document.getElementById('selected-supervisor-name');
-
-    const selectedSpecialty =
-        document.getElementById('selected-supervisor-specialty');
-
-    const sendButton =
-        document.getElementById('send-supervision-request');
-
-    const cancelButton =
-        document.getElementById('cancel-supervisor-selection');
-
-    const statusBadge =
-        document.getElementById('supervision-status');
-
-    const requestedName =
-        document.getElementById('requested-supervisor-name');
-
-    const statusMessage =
-        document.getElementById('supervision-status-message');
-
-    const demoActions =
-        document.getElementById('supervision-demo-actions');
-
-
-    let selectedSupervisor = null;
-
-    let requestState = 'idle';
-
-    const rejectedIds = new Set();
-
-
-    /* ======================================
-       البحث عن مشرف
-    ====================================== */
-
-    search.addEventListener('input', () => {
-
-        const query =
-            search.value.trim().toLowerCase();
-
-        let visibleCount = 0;
-
+    search?.addEventListener('input', () => {
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
         cards.forEach(card => {
-
-            const content =
-                card.dataset.search.toLowerCase();
-
-            const matches = content.includes(query);
-
+            const matches = (card.dataset.search || '').toLowerCase().includes(query);
             card.hidden = !matches;
-
-            if (matches) {
-                visibleCount++;
-            }
-
+            if (matches) visible++;
         });
-
-        noResults.hidden = visibleCount !== 0;
-
+        if (noResults) noResults.hidden = cards.length === 0 || visible > 0;
     });
 
+    if (!confirmCard || !form || !selectedId || !selectedName || !selectedSpecialty) return;
 
-    /* ======================================
-       تحديث أزرار الاختيار
-    ====================================== */
-
-    function updateButtons() {
-
-        selectButtons.forEach(button => {
-
-            const locked =
-                requestState === 'pending' ||
-                requestState === 'accepted';
-
-            button.disabled =
-                locked || rejectedIds.has(button.dataset.id);
-
-        });
-
+    function clearSelection() {
+        selectedId.value = '';
+        selectedName.textContent = '';
+        selectedSpecialty.textContent = '';
+        confirmCard.hidden = true;
+        cards.forEach(card => card.classList.remove('is-selected'));
+        buttons.forEach(button => button.setAttribute('aria-pressed', 'false'));
     }
 
-
-    /* ======================================
-       اختيار المشرف
-    ====================================== */
-
-    selectButtons.forEach(button => {
-
+    buttons.forEach(button => {
         button.addEventListener('click', () => {
-
             if (button.disabled) return;
-
-            selectedSupervisor = {
-                id: button.dataset.id,
-                name: button.dataset.name,
-                specialty: button.dataset.specialty
-            };
-
-
-            cards.forEach(card => {
-
-                card.classList.remove('is-selected');
-
-            });
-
-
-            selectButtons.forEach(item => {
-
-                item.setAttribute('aria-pressed', 'false');
-
-            });
-
-
-            button.closest('.supervisor-card')
-                .classList.add('is-selected');
-
+            clearSelection();
+            selectedId.value = button.dataset.id;
+            selectedName.textContent = button.dataset.name;
+            selectedSpecialty.textContent = button.dataset.specialty;
+            button.closest('.supervisor-card')?.classList.add('is-selected');
             button.setAttribute('aria-pressed', 'true');
-
-
-            selectedName.textContent =
-                selectedSupervisor.name;
-
-            selectedSpecialty.textContent =
-                selectedSupervisor.specialty;
-
-
             confirmCard.hidden = false;
-
-
-            confirmCard.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
-            });
-
+            confirmCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
-
     });
 
+    cancel?.addEventListener('click', clearSelection);
 
-    /* ======================================
-       إلغاء اختيار المشرف
-    ====================================== */
-
-    cancelButton.addEventListener('click', () => {
-
-        selectedSupervisor = null;
-
-        confirmCard.hidden = true;
-
-        cards.forEach(card => {
-
-            card.classList.remove('is-selected');
-
-        });
-
-        selectButtons.forEach(button => {
-
-            button.setAttribute('aria-pressed', 'false');
-
-        });
-
+    form.addEventListener('submit', event => {
+        if (!buttons.some(button => button.dataset.id === selectedId.value)) {
+            event.preventDefault();
+            window.alert('يرجى اختيار المشرف الأكاديمي أولاً.');
+            return;
+        }
+        // إرسال POST الحقيقي إلى Laravel؛ لا نحاكي حالة الطلب.
     });
-
-
-    /* ======================================
-       محاكاة إرسال طلب الإشراف
-    ====================================== */
-
-    sendButton.addEventListener('click', () => {
-
-        if (!selectedSupervisor) return;
-
-        if (
-            requestState === 'pending' ||
-            requestState === 'accepted'
-        ) return;
-
-
-        requestState = 'pending';
-
-
-        statusBadge.dataset.state = 'pending';
-
-        statusBadge.textContent = 'بانتظار الرد';
-
-
-        requestedName.textContent =
-            selectedSupervisor.name;
-
-
-        statusMessage.textContent =
-            'تمت محاكاة إرسال الطلب. في النظام الفعلي سيكون الطلب بانتظار قرار المشرف الأكاديمي.';
-
-
-        confirmCard.hidden = true;
-
-        demoActions.hidden = false;
-
-
-        updateButtons();
-
-
-        document.querySelector('.supervision-status-card')
-            .scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
-            });
-
-    });
-
-
-    /* ======================================
-       محاكاة قبول طلب الإشراف
-    ====================================== */
-
-    document.getElementById('demo-accept-supervision')
-        .addEventListener('click', () => {
-
-            if (requestState !== 'pending') return;
-
-
-            requestState = 'accepted';
-
-
-            statusBadge.dataset.state = 'accepted';
-
-            statusBadge.textContent = 'مقبول — تجريبي';
-
-
-            statusMessage.textContent =
-                'تمت محاكاة قبول الفكرة والإشراف. الخطوة التالية هي الاعتماد الرسمي لفكرة المشروع من المنسق الأكاديمي.';
-
-
-            demoActions.hidden = true;
-
-
-            updateButtons();
-
-        });
-
-
-    /* ======================================
-       محاكاة رفض طلب الإشراف
-    ====================================== */
-
-    document.getElementById('demo-reject-supervision')
-        .addEventListener('click', () => {
-
-            if (requestState !== 'pending') return;
-
-
-            requestState = 'rejected';
-
-
-            statusBadge.dataset.state = 'rejected';
-
-            statusBadge.textContent = 'مرفوض — تجريبي';
-
-
-            statusMessage.textContent =
-                'تمت محاكاة رفض الطلب. يمكنك الآن اختيار مشرف أكاديمي آخر وإرسال طلب جديد.';
-
-
-            if (selectedSupervisor) {
-
-                rejectedIds.add(selectedSupervisor.id);
-
-            }
-
-
-            selectedSupervisor = null;
-
-            demoActions.hidden = true;
-
-
-            cards.forEach(card => {
-
-                card.classList.remove('is-selected');
-
-            });
-
-
-            selectButtons.forEach(button => {
-
-                button.setAttribute('aria-pressed', 'false');
-
-            });
-
-
-            updateButtons();
-
-        });
-
-})();
+});
 
 /* ==========================================
    صفحة مقترح مشروع التخرج
@@ -1385,215 +1047,64 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 /* ==========================================
-   التفاعل مع مراحل مشروع التخرج
+   مراحل المشروع والأنشطة - Backend
 ========================================== */
 
-(() => {
+document.addEventListener('DOMContentLoaded', () => {
 
-    const page = document.getElementById('stages-page');
+    const page = document.getElementById(
+        'student-stages-backend'
+    );
 
     if (!page) return;
 
 
-    const cards = [...page.querySelectorAll('[data-stage-card]')];
+    // تأكيد العمليات قبل إرسالها إلى Laravel
 
+    page.querySelectorAll('form[data-confirm]')
+        .forEach(form => {
 
-    function updateStages() {
+            form.addEventListener('submit', event => {
 
-        let completedStages = 0;
-        let activeStages = 0;
-        let upcomingStages = 0;
+                const message = form.dataset.confirm;
 
-        let completedTasks = 0;
-        let totalTasks = 0;
-
-
-        cards.forEach(card => {
-
-            const tasks =
-                [...card.querySelectorAll('[data-stage-task]')];
-
-            const done = tasks.filter(task => task.checked).length;
-
-            const total = tasks.length;
-
-            const percentage = total
-                ? Math.round((done / total) * 100)
-                : 0;
-
-
-            completedTasks += done;
-            totalTasks += total;
-
-
-            let state;
-            let label;
-
-
-            if (percentage === 100) {
-
-                state = 'completed';
-                label = 'مكتملة';
-                completedStages++;
-
-            } else if (percentage > 0) {
-
-                state = 'active';
-                label = 'قيد التنفيذ';
-                activeStages++;
-
-            } else {
-
-                state = 'upcoming';
-                label = 'لم تبدأ';
-                upcomingStages++;
-
-            }
-
-
-            card.dataset.state = state;
-
-
-            const status = card.querySelector('[data-stage-status]');
-
-            status.dataset.state = state;
-            status.textContent = label;
-
-
-            card.querySelector(
-                '[data-stage-percentage]'
-            ).textContent = percentage + '%';
-
-
-            card.querySelector(
-                '[data-stage-progress-bar]'
-            ).style.width = percentage + '%';
-
-
-            card.querySelector(
-                '[data-stage-task-count]'
-            ).textContent = done + '/' + total;
-
-
-            card.querySelector(
-                '[data-stage-footer-status]'
-            ).textContent = label;
-
-        });
-
-
-        /* النسبة الكلية */
-
-        const overall = totalTasks
-            ? Math.round((completedTasks / totalTasks) * 100)
-            : 0;
-
-
-        document.getElementById(
-            'stages-progress-value'
-        ).textContent = overall + '%';
-
-
-        document.getElementById(
-            'stages-overall-bar'
-        ).style.width = overall + '%';
-
-
-        document.getElementById(
-            'completed-stages'
-        ).textContent = completedStages;
-
-
-        document.getElementById(
-            'active-stages'
-        ).textContent = activeStages;
-
-
-        document.getElementById(
-            'upcoming-stages'
-        ).textContent = upcomingStages;
-
-
-        /* حالة المشروع */
-
-        const overallStatus =
-            document.getElementById('stages-overall-status');
-
-
-        overallStatus.textContent =
-            overall === 100
-                ? 'اكتمل المشروع'
-                : 'المشروع قيد التنفيذ';
-
-
-        /* تحديد الخطوة القادمة */
-
-        const nextCard = cards.find(card => {
-
-            return card.dataset.state !== 'completed';
-
-        });
-
-
-        const nextTitle =
-            document.getElementById('next-stage-title');
-
-
-        const nextDescription =
-            document.getElementById('next-stage-description');
-
-
-        if (nextCard) {
-
-            const title =
-                nextCard.querySelector('h3').textContent;
-
-            const percentage = parseInt(
-                nextCard.querySelector(
-                    '[data-stage-percentage]'
-                ).textContent
-            );
-
-
-            nextTitle.textContent = title;
-
-
-            nextDescription.textContent = percentage > 0
-                ? 'استكمل المهام المتبقية في هذه المرحلة.'
-                : 'ابدأ بتنفيذ المهام المطلوبة لهذه المرحلة.';
-
-        } else {
-
-            nextTitle.textContent = 'اكتملت جميع مراحل المشروع';
-
-            nextDescription.textContent =
-                'تهانينا! تم إنجاز جميع المهام المسجلة في خطة المشروع.';
-
-        }
-
-    }
-
-
-    /* تحديث الإنجاز عند تحديد المهام */
-
-    cards.forEach(card => {
-
-        card.querySelectorAll('[data-stage-task]')
-            .forEach(task => {
-
-                task.addEventListener('change', updateStages);
+                if (!window.confirm(message)) {
+                    event.preventDefault();
+                }
 
             });
+
+        });
+
+
+    // فتح نموذج نشاط واحد في كل مرة
+
+    const panels = page.querySelectorAll('details');
+
+    panels.forEach(panel => {
+
+        panel.addEventListener('toggle', () => {
+
+            if (!panel.open) return;
+
+            panels.forEach(otherPanel => {
+
+                if (otherPanel !== panel) {
+                    otherPanel.open = false;
+                }
+
+            });
+
+        });
 
     });
 
 
-    /* حساب النسب عند فتح الصفحة */
+    // حالات الأنشطة ونسب الإنجاز
+    // يتم حسابها وحفظها بواسطة Laravel.
+    // لا توجد محاكاة للبيانات في JavaScript.
 
-    updateStages();
-
-
-})();
+});
 
 /* ==========================================
    38. التفاعلات الخاصة بالملفات المشتركة
@@ -2473,18 +1984,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
 })();
 
+
 /* ==========================================
-   صفحة الإشعارات Notifications Page
+   صفحة الإشعارات Notifications Page — Backend
 ========================================== */
 
-(() => {
+document.addEventListener('DOMContentLoaded', function () {
 
-    const page = document.getElementById('notifications-page');
+    const page = document.querySelector(
+        '#notifications-page[data-backend="true"]'
+    );
 
     if (!page) return;
 
 
-    /* العناصر */
+    // عناصر الصفحة
 
     const list = page.querySelector('#notify-list');
 
@@ -2494,13 +2008,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const emptyTitle = page.querySelector('#notify-empty-title');
 
-    const emptyDescription = page.querySelector('#notify-empty-description');
+    const emptyDescription = page.querySelector(
+        '#notify-empty-description'
+    );
 
     const filterButtons = page.querySelectorAll('[data-filter]');
-
-    const markAllButton = page.querySelector('#notify-mark-all-read');
-
-    const clearAllButton = page.querySelector('#notify-clear-all');
 
     const footerCount = page.querySelector('#notify-footer-count');
 
@@ -2509,74 +2021,34 @@ document.addEventListener('DOMContentLoaded', function () {
         !list ||
         !searchInput ||
         !emptyState ||
-        !markAllButton ||
-        !clearAllButton
+        !emptyTitle ||
+        !emptyDescription ||
+        !footerCount
     ) return;
 
 
     let activeFilter = 'all';
 
 
-    /* الحصول على الإشعارات */
+    // الحصول على الإشعارات الفعلية
 
     function getNotifications() {
 
         return [
             ...list.querySelectorAll('[data-notify-card]')
         ];
-
     }
 
 
-    /* التحقق من حالة القراءة */
-
-    function isUnread(card) {
-
-        return card.dataset.read === 'false';
-
-    }
-
-
-    /* ======================================
-       تحديث الإحصائيات
-    ====================================== */
-
-    function updateStatistics() {
-
-        const notifications = getNotifications();
-
-        const total = notifications.length;
-
-        const unread = notifications.filter(isUnread).length;
-
-        const read = total - unread;
-
-
-        page.querySelector('#notify-total-count').textContent = total;
-
-        page.querySelector('#notify-unread-count').textContent = unread;
-
-        page.querySelector('#notify-read-count').textContent = read;
-
-        page.querySelector('#notify-hero-unread').textContent = unread;
-
-
-        markAllButton.disabled = unread === 0;
-
-        clearAllButton.disabled = total === 0;
-
-    }
-
-
-    /* ======================================
-       البحث والتصفية
-    ====================================== */
+    // البحث والتصفية
 
     function renderNotifications() {
 
         const notifications = getNotifications();
 
-        const query = searchInput.value.trim().toLowerCase();
+        const query = searchInput.value
+            .trim()
+            .toLowerCase();
 
         let visibleCount = 0;
 
@@ -2587,107 +2059,87 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const type = card.dataset.type;
 
-            const unread = isUnread(card);
+            const unread = card.dataset.read === 'false';
 
 
             const matchesSearch = content.includes(query);
 
-
             const matchesFilter =
-
                 activeFilter === 'all' ||
-
                 (activeFilter === 'unread' && unread) ||
-
                 activeFilter === type;
 
 
             const visible = matchesSearch && matchesFilter;
 
-
             card.hidden = !visible;
 
-
             if (visible) {
-
                 visibleCount++;
-
             }
 
         });
 
 
-        /* الحالة الفارغة */
+        // عرض الحالة الفارغة
 
         emptyState.hidden = visibleCount > 0;
 
 
         if (notifications.length === 0) {
 
-            emptyTitle.textContent = 'لا توجد إشعارات حالياً';
+            emptyTitle.textContent = 'لا توجد إشعارات';
 
             emptyDescription.textContent =
-                'ستظهر هنا جميع التحديثات والإشعارات الجديدة المتعلقة بمشروعك.';
+                'ستظهر هنا الإشعارات والتحديثات الجديدة المتعلقة بمشروعك.';
 
         } else if (visibleCount === 0) {
 
-            emptyTitle.textContent = 'لم يتم العثور على إشعارات';
+            emptyTitle.textContent = 'لا توجد نتائج مطابقة';
 
             emptyDescription.textContent =
-                'جرب تغيير عبارة البحث أو اختيار تصنيف آخر.';
+                'جرب تغيير كلمة البحث أو اختيار تصنيف آخر.';
 
         }
 
 
-        /* عدد النتائج */
+        // تحديث عدد الإشعارات المعروضة
 
-        if (footerCount) {
-
-            footerCount.textContent =
-
-                visibleCount === notifications.length
-
-                    ? `يتم عرض جميع الإشعارات (${notifications.length})`
-
-                    : `يتم عرض ${visibleCount} من أصل ${notifications.length} إشعار`;
-
-        }
-
-
-        updateStatistics();
+        footerCount.textContent =
+            `عرض ${visibleCount} من أصل ${notifications.length} إشعار`;
 
     }
 
 
-    /* ======================================
-       البحث
-    ====================================== */
+    // البحث المباشر
 
-    searchInput.addEventListener('input', renderNotifications);
+    searchInput.addEventListener(
+        'input',
+        renderNotifications
+    );
 
 
-    /* ======================================
-       أزرار التصفية
-    ====================================== */
+    // أزرار التصفية
 
     filterButtons.forEach(button => {
 
-        button.addEventListener('click', () => {
+        button.addEventListener('click', function () {
 
             activeFilter = button.dataset.filter;
 
-
             filterButtons.forEach(item => {
 
-                const active = item === button;
+                const isActive = item === button;
 
-                item.classList.toggle('active', active);
+                item.classList.toggle('active', isActive);
 
-                item.setAttribute('aria-pressed', String(active));
+                item.setAttribute(
+                    'aria-pressed',
+                    String(isActive)
+                );
 
             });
 
-
             renderNotifications();
 
         });
@@ -2695,418 +2147,107 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    /* ======================================
-       قراءة الإشعار وحذفه
-    ====================================== */
+    // تأكيد حذف الإشعارات
 
-    list.addEventListener('click', event => {
+    page.querySelectorAll('form[data-confirm]')
+        .forEach(form => {
 
-        const button = event.target.closest('button[data-action]');
+            form.addEventListener('submit', function (event) {
 
-        if (!button) return;
+                const message = form.dataset.confirm;
 
+                if (!window.confirm(message)) {
 
-        const card = button.closest('[data-notify-card]');
+                    event.preventDefault();
 
-        if (!card) return;
+                }
 
-
-        const action = button.dataset.action;
-
-
-        /* تحديد كمقروء أو غير مقروء */
-
-        if (action === 'toggle-read') {
-
-            const unread = isUnread(card);
-
-            card.dataset.read = unread ? 'true' : 'false';
-
-            card.classList.toggle('is-unread', !unread);
-
-
-            button.textContent = unread ? '↶' : '✓';
-
-            button.title = unread
-                ? 'تحديد كغير مقروء'
-                : 'تحديد كمقروء';
-
-            button.setAttribute(
-                'aria-label',
-                button.title
-            );
-
-
-            renderNotifications();
-
-        }
-
-
-        /* حذف إشعار */
-
-        if (action === 'delete') {
-
-            card.remove();
-
-            renderNotifications();
-
-        }
-
-    });
-
-
-    /* ======================================
-       تحديد جميع الإشعارات كمقروءة
-    ====================================== */
-
-    markAllButton.addEventListener('click', () => {
-
-        getNotifications().forEach(card => {
-
-            card.dataset.read = 'true';
-
-            card.classList.remove('is-unread');
-
-
-            const button = card.querySelector(
-                '[data-action="toggle-read"]'
-            );
-
-
-            if (button) {
-
-                button.textContent = '↶';
-
-                button.title = 'تحديد كغير مقروء';
-
-                button.setAttribute(
-                    'aria-label',
-                    'تحديد كغير مقروء'
-                );
-
-            }
+            });
 
         });
 
 
-        renderNotifications();
-
-    });
-
-
-    /* ======================================
-       حذف جميع الإشعارات
-    ====================================== */
-
-    clearAllButton.addEventListener('click', () => {
-
-        const notifications = getNotifications();
-
-        if (notifications.length === 0) return;
-
-
-        const confirmed = confirm(
-            'هل أنت متأكد من حذف جميع الإشعارات؟'
-        );
-
-
-        if (!confirmed) return;
-
-
-        list.replaceChildren();
-
-        renderNotifications();
-
-    });
-
-
-    /* ======================================
-       التهيئة الأولية
-    ====================================== */
+    // العرض الأولي
 
     renderNotifications();
 
-})();
+});
 
 // ==========================================
 // CAPSTONE - STUDENT PROFILE
 // وظائف صفحة الملف الشخصي
 // ==========================================
 
-(() => {
+/* ==========================================
+   الملف الشخصي للطالب - Backend
+========================================== */
 
-    const page = document.getElementById('student-profile-page');
+document.addEventListener('DOMContentLoaded', () => {
 
-    // تشغيل الكود داخل صفحة الملف الشخصي فقط
+    const page = document.getElementById(
+        'student-profile-backend'
+    );
+
     if (!page) return;
 
 
-    // العناصر الرئيسية
-    const infoForm = page.querySelector('#profile-info-form');
-    const passwordForm = page.querySelector('#profile-password-form');
+    // تأكيد عملية تغيير كلمة المرور
 
-    const nameInput = page.querySelector('#profile-name');
-    const emailInput = page.querySelector('#profile-email');
+    page.querySelectorAll('form[data-confirm]')
+        .forEach(form => {
 
-    const displayName = page.querySelector('#profile-display-name');
-    const displayEmail = page.querySelector('#profile-display-email');
+            form.addEventListener('submit', event => {
 
-    const photoInput = page.querySelector('#profile-photo-input');
-    const avatar = page.querySelector('#profile-avatar-preview');
+                if (!window.confirm(form.dataset.confirm)) {
 
-    const saveButton = page.querySelector('#profile-save-btn');
-    const cancelButton = page.querySelector('#profile-cancel-btn');
+                    event.preventDefault();
 
-    const passwordButton = page.querySelector('#profile-password-save');
+                }
 
-
-    // البيانات الأصلية للمعاينة
-    const originalName = displayName?.textContent.trim() || 'اسم الطالب';
-    const originalEmail = displayEmail?.textContent.trim() || 'البريد الإلكتروني الجامعي';
-    const originalAvatar = avatar?.innerHTML || '<span>ط</span>';
-
-
-    // إظهار رسائل التنبيه
-    function showProfileMessage(form, message, type = 'success') {
-
-        if (!form) return;
-
-        let feedback = form.querySelector('.profile-js-feedback');
-
-        if (!feedback) {
-
-            feedback = document.createElement('p');
-
-            feedback.className = 'profile-js-feedback';
-
-            feedback.setAttribute('role', 'status');
-            feedback.setAttribute('aria-live', 'polite');
-
-            form.appendChild(feedback);
-
-        }
-
-        feedback.textContent = message;
-        feedback.dataset.type = type;
-
-    }
-
-
-    // ==========================================
-    // 1. معاينة الصورة الشخصية
-    // ==========================================
-
-    if (photoInput && avatar) {
-
-        photoInput.addEventListener('change', function () {
-
-            const file = this.files[0];
-
-            if (!file) return;
-
-            // التأكد من نوع الملف
-            if (!file.type.startsWith('image/')) {
-
-                this.value = '';
-
-                showProfileMessage(
-                    infoForm,
-                    'الرجاء اختيار صورة صالحة.',
-                    'error'
-                );
-
-                return;
-
-            }
-
-            // الحد الأقصى 3 ميجابايت
-            if (file.size > 3 * 1024 * 1024) {
-
-                this.value = '';
-
-                showProfileMessage(
-                    infoForm,
-                    'حجم الصورة كبير. اختاري صورة لا تتجاوز 3 ميجابايت.',
-                    'error'
-                );
-
-                return;
-
-            }
-
-            const reader = new FileReader();
-
-            reader.onload = function (event) {
-
-                const image = document.createElement('img');
-
-                image.src = event.target.result;
-                image.alt = 'الصورة الشخصية';
-
-                avatar.replaceChildren(image);
-
-                showProfileMessage(
-                    infoForm,
-                    'تم عرض الصورة الشخصية بنجاح. الحفظ الدائم يحتاج إلى ربط الخادم.',
-                    'success'
-                );
-
-            };
-
-            reader.onerror = function () {
-
-                showProfileMessage(
-                    infoForm,
-                    'تعذر قراءة الصورة، حاولي اختيار صورة أخرى.',
-                    'error'
-                );
-
-            };
-
-            reader.readAsDataURL(file);
+            });
 
         });
 
-    }
 
+    // التحقق من تطابق كلمتي المرور
 
-    // ==========================================
-    // 2. حفظ تعديلات المعلومات الشخصية للمعاينة
-    // ==========================================
+    const password = page.querySelector(
+        '#profile-new-password'
+    );
 
-    if (saveButton && infoForm) {
+    const confirmation = page.querySelector(
+        '#profile-confirm-password'
+    );
 
-        if (nameInput) nameInput.required = true;
-        if (emailInput) emailInput.required = true;
+    if (password && confirmation) {
 
-        saveButton.addEventListener('click', function () {
+        const validatePasswords = () => {
 
-            if (!infoForm.reportValidity()) return;
+            confirmation.setCustomValidity(
 
-            const name = nameInput.value.trim();
-            const email = emailInput.value.trim();
+                password.value !== confirmation.value
 
-            if (!name || !email) return;
+                    ? 'كلمتا المرور غير متطابقتين.'
 
-            // تحديث بيانات البطاقة الرئيسية
-            displayName.textContent = name;
-            displayEmail.textContent = email;
+                    : ''
 
-            showProfileMessage(
-                infoForm,
-                'تم تحديث البيانات في معاينة الصفحة بنجاح. لم يتم حفظها في قاعدة البيانات بعد.',
-                'success'
             );
 
-        });
+        };
+
+        password.addEventListener(
+            'input',
+            validatePasswords
+        );
+
+        confirmation.addEventListener(
+            'input',
+            validatePasswords
+        );
 
     }
 
-
-    // ==========================================
-    // 3. إلغاء التعديلات
-    // ==========================================
-
-    if (cancelButton) {
-
-        cancelButton.addEventListener('click', function () {
-
-            setTimeout(function () {
-
-                // إعادة البيانات الأصلية
-                if (displayName) {
-                    displayName.textContent = originalName;
-                }
-
-                if (displayEmail) {
-                    displayEmail.textContent = originalEmail;
-                }
-
-                if (avatar) {
-                    avatar.innerHTML = originalAvatar;
-                }
-
-                if (photoInput) {
-                    photoInput.value = '';
-                }
-
-                // إزالة رسالة التنبيه
-                const feedback = infoForm?.querySelector('.profile-js-feedback');
-
-                if (feedback) feedback.remove();
-
-            }, 0);
-
-        });
-
-    }
-
-
-    // ==========================================
-    // 4. التحقق من تغيير كلمة المرور
-    // ==========================================
-
-    if (passwordButton && passwordForm) {
-
-        const currentPassword = page.querySelector('#profile-current-password');
-        const newPassword = page.querySelector('#profile-new-password');
-        const confirmPassword = page.querySelector('#profile-confirm-password');
-
-        passwordButton.addEventListener('click', function () {
-
-            const current = currentPassword.value;
-            const next = newPassword.value;
-            const confirm = confirmPassword.value;
-
-            if (!current || !next || !confirm) {
-
-                showProfileMessage(
-                    passwordForm,
-                    'يرجى تعبئة جميع حقول كلمة المرور.',
-                    'error'
-                );
-
-                return;
-
-            }
-
-            if (next.length < 8) {
-
-                showProfileMessage(
-                    passwordForm,
-                    'كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.',
-                    'error'
-                );
-
-                return;
-
-            }
-
-            if (next !== confirm) {
-
-                showProfileMessage(
-                    passwordForm,
-                    'كلمتا المرور الجديدتان غير متطابقتين.',
-                    'error'
-                );
-
-                return;
-
-            }
-
-            showProfileMessage(
-                passwordForm,
-                'تم التحقق من البيانات بنجاح. تغيير كلمة المرور فعلياً يحتاج إلى ربط النظام بالخادم.',
-                'success'
-            );
-
-            passwordForm.reset();
-
-        });
-
-    }
-
-})();
+});
 
 
 /* ==========================================
@@ -5064,17 +4205,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* =====================================================
    CAPSTONE - ACADEMIC YEARS
-   وظائف إدارة الأعوام الدراسية
+   Backend Integration - Laravel & PostgreSQL
 ===================================================== */
 
 (() => {
 
     const page = document.getElementById('academic-years-page');
 
-    if (!page) return;
+    if (!page || page.dataset.backend !== 'true') return;
 
 
-    // العناصر الرئيسية
+    // ==========================================
+    // 1. العناصر الرئيسية
+    // ==========================================
 
     const tableBody = page.querySelector('#ay-table-body');
     const modal = page.querySelector('#ay-modal');
@@ -5088,366 +4231,215 @@ document.addEventListener('DOMContentLoaded', function () {
     const filterInput = page.querySelector('#ay-filter');
 
     const emptyState = page.querySelector('#ay-empty');
-    const feedback = page.querySelector('#ay-feedback');
+    const results = page.querySelector('#ay-results');
+
     const formFeedback = page.querySelector('#ay-form-feedback');
 
+    const modalTitle = page.querySelector('#ay-modal-title');
+    const saveButton = page.querySelector('#ay-save-button');
+    const infoText = page.querySelector('#ay-info-text');
 
-    // حقول النموذج
+
+    // ==========================================
+    // 2. حقول النموذج
+    // ==========================================
 
     const editId = page.querySelector('#ay-edit-id');
+    const methodInput = page.querySelector('#ay-method');
+    const activeInput = page.querySelector('#ay-is-active');
+
     const nameInput = page.querySelector('#ay-name');
     const startInput = page.querySelector('#ay-start');
     const endInput = page.querySelector('#ay-end');
 
+    const storeUrl = form.dataset.storeUrl;
+
+    const rows = Array.from(
+        tableBody.querySelectorAll('[data-year-row]')
+    );
+
 
     // ==========================================
-    // 1. قراءة البيانات التجريبية
+    // 3. إخفاء رسائل النموذج
     // ==========================================
 
-    function readInitialYears() {
+    function clearFormFeedback() {
 
-        return [...tableBody.querySelectorAll('[data-year-row]')]
-            .map(row => ({
-                id: row.dataset.id,
-                name: row.dataset.name,
-                start: row.dataset.start,
-                end: row.dataset.end,
-                status: row.dataset.status
-            }));
+        formFeedback.textContent = '';
+        formFeedback.hidden = true;
 
     }
 
 
-    const storageKey = 'capstone-academic-years-demo-v1';
+    function showFormError(message) {
 
-    function loadYears() {
-
-        try {
-
-            const stored = sessionStorage.getItem(storageKey);
-
-            if (stored) {
-
-                const parsed = JSON.parse(stored);
-
-                if (
-                    Array.isArray(parsed) &&
-                    parsed.every(item =>
-                        item &&
-                        ['id', 'name', 'start', 'end', 'status']
-                            .every(key => typeof item[key] === 'string') &&
-                        ['active', 'inactive'].includes(item.status)
-                    )
-                ) {
-
-                    return parsed;
-
-                }
-
-            }
-
-        } catch (error) {
-
-            // الرجوع إلى البيانات الأولية عند تعذر القراءة.
-
-        }
-
-        return readInitialYears();
-
-    }
-
-
-    let years = loadYears();
-
-
-    function saveYears() {
-
-        try {
-
-            sessionStorage.setItem(
-                storageKey,
-                JSON.stringify(years)
-            );
-
-        } catch (error) {
-
-            showFeedback(
-                'تعذر حفظ التغييرات في جلسة المتصفح.',
-                'error'
-            );
-
-        }
+        formFeedback.textContent = message;
+        formFeedback.hidden = false;
 
     }
 
 
     // ==========================================
-    // 2. تنسيق التاريخ
+    // 4. البحث والتصفية
     // ==========================================
 
-    function formatDate(value) {
-
-        if (!value) return '—';
-
-        const date = new Date(value + 'T00:00:00');
-
-        if (Number.isNaN(date.getTime())) return value;
-
-        return new Intl.DateTimeFormat('ar', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-        }).format(date);
-
-    }
-
-
-    // ==========================================
-    // 3. إنشاء عناصر الجدول
-    // ==========================================
-
-    function createCell(text, className = '') {
-
-        const td = document.createElement('td');
-
-        td.textContent = text;
-
-        if (className) {
-            td.className = className;
-        }
-
-        return td;
-
-    }
-
-
-    function createAction(action, label, symbol, className, disabled = false) {
-
-        const button = document.createElement('button');
-
-        button.type = 'button';
-        button.className = `ay-action ${className}`;
-
-        button.dataset.action = action;
-        button.title = label;
-        button.setAttribute('aria-label', label);
-
-        button.textContent = symbol;
-        button.disabled = disabled;
-
-        return button;
-
-    }
-
-
-    function createRow(year) {
-
-        const row = document.createElement('tr');
-
-        row.dataset.yearRow = '';
-        row.dataset.id = year.id;
-        row.dataset.name = year.name;
-        row.dataset.start = year.start;
-        row.dataset.end = year.end;
-        row.dataset.status = year.status;
-
-
-        // اسم العام
-
-        const nameCell = createCell('');
-
-        const name = document.createElement('strong');
-
-        name.className = 'ay-year-name';
-        name.textContent = year.name;
-
-        nameCell.appendChild(name);
-
-        row.appendChild(nameCell);
-
-
-        // التواريخ
-
-        row.appendChild(createCell(formatDate(year.start)));
-
-        row.appendChild(createCell(formatDate(year.end)));
-
-
-        // الحالة
-
-        const statusCell = createCell('');
-
-        const badge = document.createElement('span');
-
-        badge.className = `ay-badge ${year.status}`;
-        badge.dataset.statusLabel = '';
-
-        badge.textContent =
-            year.status === 'active' ? 'نشط' : 'غير نشط';
-
-        statusCell.appendChild(badge);
-
-        row.appendChild(statusCell);
-
-
-        // الإجراءات
-
-        const actionsCell = createCell('');
-
-        const actions = document.createElement('div');
-
-        actions.className = 'ay-actions';
-
-        actions.appendChild(
-            createAction('edit', 'تعديل', '✎', 'edit')
-        );
-
-        actions.appendChild(
-            createAction(
-                'activate',
-                'تفعيل العام',
-                '✓',
-                'activate',
-                year.status === 'active'
-            )
-        );
-
-        actions.appendChild(
-            createAction('delete', 'حذف', '×', 'delete')
-        );
-
-        actionsCell.appendChild(actions);
-
-        row.appendChild(actionsCell);
-
-        return row;
-
-    }
-
-
-    // ==========================================
-    // 4. تحديث الإحصائيات
-    // ==========================================
-
-    function updateStatistics() {
-
-        const total = years.length;
-
-        const active = years.filter(
-            year => year.status === 'active'
-        ).length;
-
-        const inactive = total - active;
-
-
-        page.querySelector('#ay-total').textContent = total;
-
-        page.querySelector('#ay-active').textContent = active;
-
-        page.querySelector('#ay-inactive').textContent = inactive;
-
-
-        const currentYear = years.find(
-            year => year.status === 'active'
-        );
-
-        page.querySelector('#ay-current-name').textContent =
-            currentYear ? currentYear.name : 'لا يوجد عام نشط';
-
-    }
-
-
-    // ==========================================
-    // 5. البحث والتصفية وعرض الجدول
-    // ==========================================
-
-    function renderYears() {
-
-        tableBody.replaceChildren();
-
-        const query = searchInput.value.trim().toLowerCase();
+    function filterYears() {
+
+        const query = searchInput.value
+            .trim()
+            .toLowerCase();
 
         const filter = filterInput.value;
 
+        let visibleCount = 0;
 
-        const filtered = years.filter(year => {
 
-            const matchesSearch = [
-                year.name,
-                year.start,
-                year.end
-            ].some(value => value.toLowerCase().includes(query));
+        rows.forEach(row => {
+
+            const searchableText = [
+
+                row.dataset.name,
+                row.dataset.start,
+                row.dataset.end
+
+            ].join(' ').toLowerCase();
+
+
+            const matchesSearch =
+                searchableText.includes(query);
 
 
             const matchesStatus =
-                filter === 'all' || year.status === filter;
+                filter === 'all' ||
+                row.dataset.status === filter;
 
 
-            return matchesSearch && matchesStatus;
+            const visible =
+                matchesSearch && matchesStatus;
+
+
+            row.hidden = !visible;
+
+
+            if (visible) {
+                visibleCount++;
+            }
 
         });
 
 
-        filtered.forEach(year => {
+        emptyState.hidden = visibleCount !== 0;
 
-            tableBody.appendChild(createRow(year));
+        const emptyMessage = emptyState.querySelector('p');
 
-        });
+        if (emptyMessage) {
+
+            emptyMessage.textContent = rows.length === 0
+                ? 'لم تتم إضافة أي أعوام دراسية حتى الآن.'
+                : 'لم يتم العثور على أعوام مطابقة للبحث.';
+
+        }
 
 
-        emptyState.hidden = filtered.length !== 0;
-
-        page.querySelector('#ay-results').textContent =
-            `عرض ${filtered.length} من ${years.length} أعوام دراسية`;
-
-
-        updateStatistics();
+        results.textContent =
+            `عرض ${visibleCount} من ${rows.length} أعوام دراسية`;
 
     }
 
 
-    searchInput.addEventListener('input', renderYears);
+    searchInput.addEventListener('input', filterYears);
 
-    filterInput.addEventListener('change', renderYears);
+    filterInput.addEventListener('change', filterYears);
 
 
     // ==========================================
-    // 6. فتح وإغلاق النافذة
+    // 5. تجهيز نموذج الإضافة
     // ==========================================
 
-    function openModal(year = null) {
+    function prepareAddForm() {
 
         form.reset();
 
+        clearFormFeedback();
+
+
+        form.action = storeUrl;
+
+        methodInput.disabled = true;
+
         editId.value = '';
 
-        formFeedback.hidden = true;
+        activeInput.value = '0';
 
 
-        if (year) {
+        nameInput.value = '';
+        startInput.value = '';
+        endInput.value = '';
 
-            page.querySelector('#ay-modal-title').textContent =
-                'تعديل العام الدراسي';
 
-            page.querySelector('#ay-save-button').textContent =
-                'حفظ التعديلات';
+        modalTitle.textContent =
+            'إضافة عام دراسي جديد';
 
-            editId.value = year.id;
 
-            nameInput.value = year.name;
-            startInput.value = year.start;
-            endInput.value = year.end;
+        saveButton.textContent =
+            'حفظ البيانات';
 
-        } else {
 
-            page.querySelector('#ay-modal-title').textContent =
-                'إضافة عام دراسي جديد';
+        infoText.textContent =
+            'عند إضافة عام دراسي جديد، سيكون غير نشط حتى تقوم بتفعيله من قائمة الأعوام.';
 
-            page.querySelector('#ay-save-button').textContent =
-                'حفظ البيانات';
+    }
 
-        }
 
+    // ==========================================
+    // 6. تجهيز نموذج التعديل
+    // ==========================================
+
+    function prepareEditForm(row) {
+
+        clearFormFeedback();
+
+
+        form.action = row.dataset.updateUrl;
+
+        methodInput.value = 'PUT';
+
+        methodInput.disabled = false;
+
+
+        editId.value = row.dataset.id;
+
+
+        nameInput.value = row.dataset.name;
+
+        startInput.value = row.dataset.start;
+
+        endInput.value = row.dataset.end;
+
+
+        activeInput.value =
+            row.dataset.status === 'active' ? '1' : '0';
+
+
+        modalTitle.textContent =
+            'تعديل العام الدراسي';
+
+
+        saveButton.textContent =
+            'حفظ التعديلات';
+
+
+        infoText.textContent =
+            'سيتم تعديل بيانات العام الدراسي مع المحافظة على حالة تفعيله الحالية.';
+
+    }
+
+
+    // ==========================================
+    // 7. فتح وإغلاق النافذة
+    // ==========================================
+
+    function openModal() {
 
         modal.hidden = false;
 
@@ -5460,14 +4452,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
         modal.hidden = true;
 
-        form.reset();
-
-        formFeedback.hidden = true;
+        clearFormFeedback();
 
     }
 
 
     addButton.addEventListener('click', () => {
+
+        prepareAddForm();
 
         openModal();
 
@@ -5502,151 +4494,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // ==========================================
-    // 7. رسائل التفاعل
-    // ==========================================
-
-    function showFeedback(message, type = 'success') {
-
-        feedback.textContent = message;
-
-        feedback.style.background =
-            type === 'error' ? '#F8E7E3' : '#E4ECDD';
-
-        feedback.style.color =
-            type === 'error' ? '#A65342' : '#4B5A3C';
-
-        feedback.hidden = false;
-
-    }
-
-
-    function showFormError(message) {
-
-        formFeedback.textContent = message;
-
-        formFeedback.hidden = false;
-
-    }
-
-
-    // ==========================================
-    // 8. إضافة وتعديل عام دراسي
-    // ==========================================
-
-    form.addEventListener('submit', event => {
-
-        event.preventDefault();
-
-        if (!form.reportValidity()) return;
-
-
-        const id = editId.value;
-
-        const name = nameInput.value.trim();
-
-        const start = startInput.value;
-
-        const end = endInput.value;
-
-
-        if (!name || !start || !end) {
-
-            showFormError('يرجى تعبئة جميع الحقول المطلوبة.');
-
-            return;
-
-        }
-
-
-        if (start >= end) {
-
-            showFormError(
-                'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.'
-            );
-
-            return;
-
-        }
-
-
-        const duplicate = years.some(year =>
-
-            year.name.toLowerCase() === name.toLowerCase() &&
-            year.id !== id
-
-        );
-
-
-        if (duplicate) {
-
-            showFormError(
-                'هذا العام الدراسي موجود بالفعل.'
-            );
-
-            return;
-
-        }
-
-
-        if (id) {
-
-            // تعديل عام موجود
-
-            const index = years.findIndex(
-                year => year.id === id
-            );
-
-            if (index === -1) return;
-
-
-            years[index] = {
-                ...years[index],
-                name,
-                start,
-                end
-            };
-
-
-            showFeedback('تم تعديل بيانات العام الدراسي بنجاح.');
-
-        } else {
-
-            // إضافة عام جديد غير نشط
-
-            years.push({
-
-                id: String(Date.now()),
-
-                name,
-                start,
-                end,
-
-                status: 'inactive'
-
-            });
-
-
-            showFeedback('تمت إضافة العام الدراسي بنجاح.');
-
-        }
-
-
-        saveYears();
-
-        renderYears();
-
-        closeModal();
-
-    });
-
-
-    // ==========================================
-    // 9. تعديل وتفعيل وحذف الأعوام
+    // 8. فتح نموذج تعديل العام الدراسي
     // ==========================================
 
     tableBody.addEventListener('click', event => {
 
-        const button = event.target.closest('[data-action]');
+        const button = event.target.closest(
+            '[data-action="edit"]'
+        );
 
         if (!button) return;
 
@@ -5656,649 +4511,730 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!row) return;
 
 
-        const id = row.dataset.id;
+        prepareEditForm(row);
 
-        const year = years.find(
-            item => item.id === id
-        );
-
-        if (!year) return;
-
-
-        const action = button.dataset.action;
-
-
-        // تعديل العام
-
-        if (action === 'edit') {
-
-            openModal(year);
-
-        }
-
-
-        // تفعيل العام
-
-        if (action === 'activate') {
-
-            if (year.status === 'active') return;
-
-
-            const confirmed = window.confirm(
-                `هل تريد تفعيل العام الدراسي ${year.name}؟\n` +
-                'سيصبح العام الحالي غير نشط.'
-            );
-
-            if (!confirmed) return;
-
-
-            years = years.map(item => ({
-
-                ...item,
-
-                status: item.id === id
-                    ? 'active'
-                    : 'inactive'
-
-            }));
-
-
-            saveYears();
-
-            renderYears();
-
-            showFeedback(
-                `تم تفعيل العام الدراسي ${year.name} بنجاح.`
-            );
-
-        }
-
-
-        // حذف العام
-
-        if (action === 'delete') {
-
-            if (year.status === 'active') {
-
-                showFeedback(
-                    'لا يمكن حذف العام الدراسي النشط. أوقفي تفعيله أولاً.',
-                    'error'
-                );
-
-                return;
-
-            }
-
-
-            const confirmed = window.confirm(
-                `هل أنت متأكدة من حذف العام الدراسي ${year.name}؟`
-            );
-
-            if (!confirmed) return;
-
-
-            years = years.filter(
-                item => item.id !== id
-            );
-
-
-            saveYears();
-
-            renderYears();
-
-            showFeedback('تم حذف العام الدراسي بنجاح.');
-
-        }
+        openModal();
 
     });
 
 
     // ==========================================
-    // 10. تشغيل الصفحة
+    // 9. التحقق قبل إرسال النموذج إلى Laravel
     // ==========================================
 
-    renderYears();
+    form.addEventListener('submit', event => {
+
+        clearFormFeedback();
+
+
+        nameInput.value = nameInput.value.trim();
+
+
+        if (!form.reportValidity()) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+
+        const name = nameInput.value;
+
+        const start = startInput.value;
+
+        const end = endInput.value;
+
+
+        if (!name || !start || !end) {
+
+            event.preventDefault();
+
+            showFormError(
+                'يرجى تعبئة جميع الحقول المطلوبة.'
+            );
+
+            return;
+
+        }
+
+
+        if (start >= end) {
+
+            event.preventDefault();
+
+            showFormError(
+                'يجب أن يكون تاريخ النهاية بعد تاريخ البداية.'
+            );
+
+            return;
+
+        }
+
+
+        // إذا كانت البيانات صحيحة، يُرسل النموذج
+        // مباشرة إلى Laravel دون منع الإرسال.
+
+    });
+
+
+    // ==========================================
+    // 10. تأكيد تفعيل العام الدراسي
+    // ==========================================
+
+    page.querySelectorAll('[data-activate-year]')
+        .forEach(activateForm => {
+
+            activateForm.addEventListener('submit', event => {
+
+                const row = activateForm.closest(
+                    '[data-year-row]'
+                );
+
+                if (!row) {
+
+                    event.preventDefault();
+
+                    return;
+
+                }
+
+
+                const confirmed = window.confirm(
+
+                    `هل تريد تفعيل العام الدراسي ${row.dataset.name}؟\n\n` +
+
+                    'سيتم إلغاء تفعيل العام الدراسي السابق تلقائياً.'
+
+                );
+
+
+                if (!confirmed) {
+
+                    event.preventDefault();
+
+                }
+
+            });
+
+        });
+
+
+    // ==========================================
+    // 11. تأكيد حذف العام الدراسي
+    // ==========================================
+
+    page.querySelectorAll('[data-delete-year]')
+        .forEach(deleteForm => {
+
+            deleteForm.addEventListener('submit', event => {
+
+                const row = deleteForm.closest(
+                    '[data-year-row]'
+                );
+
+                if (!row) {
+
+                    event.preventDefault();
+
+                    return;
+
+                }
+
+
+                if (row.dataset.status === 'active') {
+
+                    event.preventDefault();
+
+                    window.alert(
+                        'لا يمكن حذف العام الدراسي النشط.'
+                    );
+
+                    return;
+
+                }
+
+
+                const confirmed = window.confirm(
+
+                    `هل أنت متأكدة من حذف العام الدراسي ${row.dataset.name}؟\n\n` +
+
+                    'لا يمكن التراجع عن عملية الحذف.'
+
+                );
+
+
+                if (!confirmed) {
+
+                    event.preventDefault();
+
+                }
+
+            });
+
+        });
+
+
+    // ==========================================
+    // 12. استعادة البيانات عند وجود أخطاء Validation
+    // ==========================================
+
+    if (form.dataset.hasErrors === '1') {
+
+        const oldValues = {
+
+            id: editId.value,
+
+            name: nameInput.value,
+
+            start: startInput.value,
+
+            end: endInput.value
+
+        };
+
+
+        if (oldValues.id) {
+
+            const row = rows.find(
+                item => item.dataset.id === oldValues.id
+            );
+
+
+            if (row) {
+
+                prepareEditForm(row);
+
+                nameInput.value = oldValues.name;
+
+                startInput.value = oldValues.start;
+
+                endInput.value = oldValues.end;
+
+                openModal();
+
+            }
+
+        } else {
+
+            prepareAddForm();
+
+            nameInput.value = oldValues.name;
+
+            startInput.value = oldValues.start;
+
+            endInput.value = oldValues.end;
+
+            openModal();
+
+        }
+
+    }
+
+
+    // ==========================================
+    // 13. تشغيل البحث والتصفية عند تحميل الصفحة
+    // ==========================================
+
+    filterYears();
 
 })();
 
 /* ==========================================
    ADMIN - ACADEMIC DEPARTMENTS
-   Departments Management
+   Backend Integration
 ========================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const page = document.getElementById('admin-departments-page');
+    const page = document.getElementById(
+        'admin-departments-backend'
+    );
 
     if (!page) return;
 
-    const tableBody = document.getElementById('departments-table-body');
-    const modal = document.getElementById('department-modal');
-    const form = document.getElementById('department-form');
-    const searchInput = document.getElementById('department-search');
-    const statusFilter = document.getElementById('department-status-filter');
-    const emptyState = document.getElementById('departments-empty');
+    const tableBody = document.getElementById(
+        'departments-table-body'
+    );
 
-    const storageKey = 'capstone_academic_departments';
+    const modal = document.getElementById(
+        'department-modal'
+    );
 
-    let departments = [];
+    const form = document.getElementById(
+        'department-form'
+    );
 
-    // قراءة البيانات الأولية من الجدول
-    function getInitialDepartments() {
+    const modalTitle = document.getElementById(
+        'department-modal-title'
+    );
 
-        return Array.from(tableBody.querySelectorAll('tr')).map(row => ({
-            id: row.dataset.departmentId,
-            name: row.querySelector('td:nth-child(1) strong')?.textContent.trim() || '',
-            code: row.querySelector('.department-code')?.textContent.trim() || '',
-            head: row.querySelector('td:nth-child(3)')?.textContent.trim() || '',
-            status: row.querySelector('.department-status')?.classList.contains('active')
-                ? 'active' : 'inactive',
-            description: ''
-        }));
+    const departmentId = document.getElementById(
+        'department-id'
+    );
 
-    }
+    const methodInput = document.getElementById(
+        'department-method'
+    );
 
-    // تحميل البيانات المحفوظة
-    function loadDepartments() {
+    const nameInput = document.getElementById(
+        'department-name'
+    );
 
-        try {
+    const descriptionInput = document.getElementById(
+        'department-description'
+    );
 
-            const saved = localStorage.getItem(storageKey);
+    const searchInput = document.getElementById(
+        'department-search'
+    );
 
-            if (saved !== null) {
-                const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed)) return parsed;
-            }
+    const coordinatorFilter = document.getElementById(
+        'department-coordinator-filter'
+    );
 
-        } catch (error) {
-            console.error('تعذر تحميل الأقسام:', error);
-        }
+    const emptyState = document.getElementById(
+        'departments-empty'
+    );
 
-        return getInitialDepartments();
+    const storeUrl = form.dataset.storeUrl;
 
-    }
 
-    // حفظ البيانات
-    function saveDepartments() {
+    /* ======================================
+       فتح نافذة إضافة قسم
+    ====================================== */
 
-        try {
-            localStorage.setItem(storageKey, JSON.stringify(departments));
-        } catch (error) {
-            alert('تعذر حفظ البيانات في المتصفح.');
-        }
-
-    }
-
-    // حماية النصوص عند عرضها
-    function escapeHTML(value) {
-
-        return String(value ?? '').replace(/[&<>"']/g, function (char) {
-
-            return {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            }[char];
-
-        });
-
-    }
-
-    // تحديث الإحصائيات
-    function updateStats() {
-
-        const total = departments.length;
-
-        const active = departments.filter(d => d.status === 'active').length;
-
-        const inactive = total - active;
-
-        document.getElementById('departments-total').textContent = total;
-
-        document.getElementById('departments-active').textContent = active;
-
-        document.getElementById('departments-inactive').textContent = inactive;
-
-    }
-
-    // عرض الأقسام
-    function renderDepartments() {
-
-        const search = searchInput.value.trim().toLowerCase();
-
-        const filter = statusFilter.value;
-
-        const filtered = departments.filter(department => {
-
-            const matchesSearch =
-                department.name.toLowerCase().includes(search) ||
-                department.code.toLowerCase().includes(search) ||
-                department.head.toLowerCase().includes(search);
-
-            const matchesStatus =
-                filter === 'all' || department.status === filter;
-
-            return matchesSearch && matchesStatus;
-
-        });
-
-        tableBody.innerHTML = '';
-
-        filtered.forEach(department => {
-
-            const row = document.createElement('tr');
-
-            row.dataset.departmentId = department.id;
-
-            const statusText = department.status === 'active'
-                ? 'نشط' : 'غير نشط';
-
-            row.innerHTML = `
-                <td>
-                    <strong>${escapeHTML(department.name)}</strong>
-                    <small>قسم أكاديمي</small>
-                </td>
-
-                <td>
-                    <span class="department-code">
-                        ${escapeHTML(department.code)}
-                    </span>
-                </td>
-
-                <td>${escapeHTML(department.head || 'غير محدد')}</td>
-
-                <td>
-                    <span class="department-status ${department.status}">
-                        ${statusText}
-                    </span>
-                </td>
-
-                <td>
-                    <div class="department-actions">
-
-                        <button type="button"
-                                data-edit-department="${escapeHTML(department.id)}"
-                                title="تعديل">✎</button>
-
-                        <button type="button"
-                                data-delete-department="${escapeHTML(department.id)}"
-                                title="حذف">⌫</button>
-
-                    </div>
-                </td>
-            `;
-
-            tableBody.appendChild(row);
-
-        });
-
-        emptyState.hidden = filtered.length !== 0;
-
-        updateStats();
-
-    }
-
-    // فتح نافذة القسم
-    function openModal(department = null) {
+    function openAddModal() {
 
         form.reset();
 
-        document.getElementById('department-id').value = '';
+        departmentId.value = '';
 
-        document.getElementById('department-modal-title').textContent =
-            department ? 'تعديل بيانات القسم' : 'إضافة قسم جديد';
+        nameInput.value = '';
 
-        if (department) {
+        descriptionInput.value = '';
 
-            document.getElementById('department-id').value = department.id;
+        form.action = storeUrl;
 
-            document.getElementById('department-name').value = department.name;
+        methodInput.disabled = true;
 
-            document.getElementById('department-code').value = department.code;
-
-            document.getElementById('department-head').value = department.head;
-
-            document.getElementById('department-status').value = department.status;
-
-            document.getElementById('department-description').value =
-                department.description || '';
-
-        }
+        modalTitle.textContent = 'إضافة قسم جديد';
 
         modal.hidden = false;
 
-        document.body.style.overflow = 'hidden';
-
-        document.getElementById('department-name').focus();
+        nameInput.focus();
 
     }
 
-    // إغلاق النافذة
+
+    /* ======================================
+       فتح نافذة تعديل القسم
+    ====================================== */
+
+    function openEditModal(button) {
+
+        form.reset();
+
+        departmentId.value =
+            button.dataset.editDepartment;
+
+        nameInput.value =
+            button.dataset.name;
+
+        descriptionInput.value =
+            button.dataset.description;
+
+        form.action =
+            button.dataset.url;
+
+        methodInput.disabled = false;
+
+        methodInput.value = 'PUT';
+
+        modalTitle.textContent = 'تعديل بيانات القسم';
+
+        modal.hidden = false;
+
+        nameInput.focus();
+
+    }
+
+
+    /* ======================================
+       إغلاق النافذة
+    ====================================== */
+
     function closeModal() {
 
         modal.hidden = true;
 
-        document.body.style.overflow = '';
-
-        form.reset();
-
     }
 
-    // زر إضافة قسم
+
+    /* زر إضافة قسم */
+
     document.getElementById('open-department-modal')
-        .addEventListener('click', function () {
+        .addEventListener('click', openAddModal);
 
-            openModal();
 
-        });
+    /* أزرار الإغلاق والإلغاء */
 
-    // أزرار إغلاق النافذة
-    modal.querySelectorAll('[data-close-department-modal]')
+    page.querySelectorAll('[data-close-department-modal]')
         .forEach(button => {
 
             button.addEventListener('click', closeModal);
 
         });
 
-    // إغلاق باستخدام Escape
+
+    /* الإغلاق باستخدام Escape */
+
     document.addEventListener('keydown', function (event) {
 
         if (event.key === 'Escape' && !modal.hidden) {
+
             closeModal();
+
         }
 
     });
 
-    // حفظ القسم
-    form.addEventListener('submit', function (event) {
 
-        event.preventDefault();
+    /* ======================================
+       تعديل بيانات القسم
+    ====================================== */
 
-        const id = document.getElementById('department-id').value;
-
-        const name = document.getElementById('department-name').value.trim();
-
-        const code = document.getElementById('department-code')
-            .value.trim().toUpperCase();
-
-        const head = document.getElementById('department-head').value.trim();
-
-        const status = document.getElementById('department-status').value;
-
-        const description = document.getElementById('department-description')
-            .value.trim();
-
-        if (!name || !code) {
-
-            alert('يرجى إدخال اسم القسم ورمزه.');
-
-            return;
-
-        }
-
-        // منع تكرار الاسم أو الرمز
-        const duplicate = departments.some(department => {
-
-            if (String(department.id) === String(id)) return false;
-
-            return department.name.toLowerCase() === name.toLowerCase() ||
-                department.code.toLowerCase() === code.toLowerCase();
-
-        });
-
-        if (duplicate) {
-
-            alert('اسم القسم أو رمزه مستخدم مسبقاً.');
-
-            return;
-
-        }
-
-        const departmentData = {
-            id: id || String(Date.now()),
-            name,
-            code,
-            head,
-            status,
-            description
-        };
-
-        if (id) {
-
-            departments = departments.map(department =>
-                String(department.id) === String(id)
-                    ? departmentData
-                    : department
-            );
-
-        } else {
-
-            departments.unshift(departmentData);
-
-        }
-
-        saveDepartments();
-
-        renderDepartments();
-
-        closeModal();
-
-        alert(id ? 'تم تعديل بيانات القسم بنجاح.' : 'تمت إضافة القسم بنجاح.');
-
-    });
-
-    // تعديل وحذف الأقسام
     tableBody.addEventListener('click', function (event) {
 
-        const editButton = event.target.closest('[data-edit-department]');
-
-        const deleteButton = event.target.closest('[data-delete-department]');
+        const editButton = event.target.closest(
+            '[data-edit-department]'
+        );
 
         if (editButton) {
 
-            const id = editButton.dataset.editDepartment;
-
-            const department = departments.find(d =>
-                String(d.id) === String(id)
-            );
-
-            if (department) openModal(department);
-
-        }
-
-        if (deleteButton) {
-
-            const id = deleteButton.dataset.deleteDepartment;
-
-            const department = departments.find(d =>
-                String(d.id) === String(id)
-            );
-
-            if (!department) return;
-
-            const confirmed = confirm(
-                `هل أنت متأكد من حذف قسم "${department.name}"؟`
-            );
-
-            if (!confirmed) return;
-
-            departments = departments.filter(d =>
-                String(d.id) !== String(id)
-            );
-
-            saveDepartments();
-
-            renderDepartments();
+            openEditModal(editButton);
 
         }
 
     });
 
-    // البحث
-    searchInput.addEventListener('input', renderDepartments);
 
-    // التصفية
-    statusFilter.addEventListener('change', renderDepartments);
+    /* ======================================
+       تأكيد حذف القسم
+    ====================================== */
 
-    // التشغيل الأولي
-    departments = loadDepartments();
+    page.querySelectorAll('[data-delete-department-form]')
+        .forEach(deleteForm => {
 
-    renderDepartments();
+            deleteForm.addEventListener(
+                'submit',
+                function (event) {
+
+                    const row = deleteForm.closest('tr');
+
+                    const departmentName =
+                        row.dataset.name;
+
+                    const confirmed = confirm(
+                        `هل أنت متأكد من حذف قسم "${departmentName}"؟`
+                    );
+
+                    if (!confirmed) {
+
+                        event.preventDefault();
+
+                    }
+
+                }
+            );
+
+        });
+
+
+    /* ======================================
+       البحث والتصفية
+    ====================================== */
+
+    function filterDepartments() {
+
+        const query =
+            searchInput.value.trim().toLowerCase();
+
+        const selectedFilter =
+            coordinatorFilter.value;
+
+        const rows = tableBody.querySelectorAll(
+            '[data-department-id]'
+        );
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            const name =
+                row.dataset.name.toLowerCase();
+
+            const id =
+                row.dataset.departmentId;
+
+            const coordinator =
+                row.dataset.coordinator;
+
+            const matchesSearch =
+                name.includes(query) ||
+                id.includes(query);
+
+            const matchesFilter =
+                selectedFilter === 'all' ||
+                coordinator === selectedFilter;
+
+            const visible =
+                matchesSearch && matchesFilter;
+
+            row.hidden = !visible;
+
+            if (visible) {
+
+                visibleCount++;
+
+            }
+
+        });
+
+        emptyState.hidden = visibleCount > 0;
+
+    }
+
+
+    /* تشغيل البحث */
+
+    searchInput.addEventListener(
+        'input',
+        filterDepartments
+    );
+
+
+    /* تشغيل التصفية */
+
+    coordinatorFilter.addEventListener(
+        'change',
+        filterDepartments
+    );
+
+
+    /* ======================================
+       استعادة النموذج عند حدوث خطأ في التحقق
+    ====================================== */
+
+    const oldName = nameInput.value;
+
+    const oldDescription = descriptionInput.value;
+
+    const oldId = departmentId.value;
+
+    if (oldName || oldDescription || oldId) {
+
+        if (oldId) {
+
+            const editButton = Array.from(
+                page.querySelectorAll('[data-edit-department]')
+            ).find(button =>
+                button.dataset.editDepartment === oldId
+            );
+
+            if (editButton) {
+
+                openEditModal(editButton);
+
+                nameInput.value = oldName;
+
+                descriptionInput.value = oldDescription;
+
+            }
+
+        } else {
+
+            openAddModal();
+
+            nameInput.value = oldName;
+
+            descriptionInput.value = oldDescription;
+
+        }
+
+    }
+
+
+    /* التشغيل الأولي */
+
+    filterDepartments();
 
 });
 
 /* =====================================================
-   CAPSTONE - STUDENT BATCHES MANAGEMENT
+   CAPSTONE - BATCHES MANAGEMENT - BACKEND
 ===================================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const page = document.getElementById('batches-page');
+    const page = document.getElementById('admin-batches-backend');
 
-    // التأكد من أننا داخل صفحة الدفعات
     if (!page) return;
 
 
-    // العناصر الرئيسية
+    /* ======================================
+       العناصر الرئيسية
+    ====================================== */
+
     const modal = document.getElementById('batch-modal');
+
     const detailsModal = document.getElementById('batch-details-modal');
 
     const form = document.getElementById('batch-form');
+
     const tbody = document.getElementById('batches-table-body');
 
+    const modalTitle = document.getElementById('batch-modal-title');
+
+    const saveButton = document.getElementById('batch-save-button');
+
+    const formMethod = document.getElementById('batch-form-method');
+
     const searchInput = document.getElementById('batch-search');
+
     const departmentFilter = document.getElementById('batch-department-filter');
+
     const statusFilter = document.getElementById('batch-status-filter');
 
     const emptyMessage = document.getElementById('batches-empty');
+
     const resultsLabel = document.getElementById('batches-results');
 
-    let editingRow = null;
 
+    /* ======================================
+       حقول النموذج
+    ====================================== */
 
-    // حقول النموذج
     const fields = {
+
         id: document.getElementById('batch-id'),
+
         name: document.getElementById('batch-name'),
-        code: document.getElementById('batch-code'),
+
         department: document.getElementById('batch-department'),
-        coordinator: document.getElementById('batch-coordinator'),
-        start: document.getElementById('batch-start-year'),
-        graduation: document.getElementById('batch-graduation'),
-        students: document.getElementById('batch-students'),
-        status: document.getElementById('batch-status'),
-        description: document.getElementById('batch-description')
+
+        academicYear: document.getElementById('batch-academic-year')
+
     };
 
 
-    // أسماء الحالات
-    function getStatusLabel(status) {
+    /* ======================================
+       فتح نافذة إضافة دفعة
+    ====================================== */
 
-        const labels = {
-            active: 'نشطة',
-            completed: 'مكتملة',
-            suspended: 'موقوفة'
-        };
-
-        return labels[status] || 'نشطة';
-    }
-
-
-    // فتح نافذة الإضافة
-    function openBatchModal(row = null) {
-
-        editingRow = row;
+    function openAddModal() {
 
         form.reset();
 
-        if (row) {
+        form.action = form.dataset.storeUrl;
 
-            document.getElementById('batch-modal-title').textContent =
-                'تعديل بيانات الدفعة';
+        formMethod.disabled = true;
 
-            fields.id.value = row.dataset.batchId || '';
+        fields.id.value = '';
 
-            fields.name.value = row.dataset.name || '';
+        fields.name.value = '';
 
-            fields.code.value =
-                row.dataset.code ||
-                row.cells[0].querySelector('small')?.textContent.trim() || '';
+        fields.department.value = '';
 
-            fields.department.value = row.dataset.department || '';
+        fields.academicYear.value = '';
 
-            fields.coordinator.value = row.dataset.coordinator || '';
+        modalTitle.textContent = 'إضافة دفعة جديدة';
 
-            fields.start.value = row.dataset.start || '';
-
-            fields.graduation.value = row.dataset.graduation || '';
-
-            fields.students.value = row.dataset.students || 0;
-
-            fields.status.value = row.dataset.status || 'active';
-
-            fields.description.value = row.dataset.description || '';
-
-        } else {
-
-            document.getElementById('batch-modal-title').textContent =
-                'إضافة دفعة جديدة';
-
-            fields.id.value = '';
-
-            fields.status.value = 'active';
-
-        }
+        saveButton.textContent = 'حفظ الدفعة';
 
         modal.hidden = false;
 
         document.body.style.overflow = 'hidden';
 
+        fields.name.focus();
+
     }
 
 
-    // إغلاق نافذة الإضافة
-    function closeBatchModal() {
+    /* ======================================
+       فتح نافذة تعديل الدفعة
+    ====================================== */
 
-        modal.hidden = true;
+    function openEditModal(row) {
 
         form.reset();
 
-        editingRow = null;
+        form.action = row.dataset.updateUrl;
+
+        formMethod.disabled = false;
+
+        fields.id.value = row.dataset.batchId || '';
+
+        fields.name.value = row.dataset.name || '';
+
+        fields.department.value = row.dataset.departmentId || '';
+
+        fields.academicYear.value = row.dataset.academicYearId || '';
+
+        modalTitle.textContent = 'تعديل بيانات الدفعة';
+
+        saveButton.textContent = 'حفظ التعديلات';
+
+        modal.hidden = false;
+
+        document.body.style.overflow = 'hidden';
+
+        fields.name.focus();
+
+    }
+
+
+    /* ======================================
+       إغلاق نافذة الإضافة والتعديل
+    ====================================== */
+
+    function closeBatchModal() {
+
+        modal.hidden = true;
 
         document.body.style.overflow = '';
 
     }
 
 
-    // فتح نافذة التفاصيل
+    /* ======================================
+       عرض تفاصيل الدفعة
+    ====================================== */
+
     function openDetailsModal(row) {
 
         document.getElementById('batch-details-name').textContent =
-            row.dataset.name || '';
+            row.dataset.name || 'غير محدد';
 
-        document.getElementById('detail-batch-code').textContent =
-            row.dataset.code ||
-            row.cells[0].querySelector('small')?.textContent.trim() || '';
+        document.getElementById('detail-batch-id').textContent =
+            row.dataset.batchId || '—';
 
         document.getElementById('detail-batch-department').textContent =
-            row.dataset.department || '';
+            row.dataset.department || 'غير محدد';
 
-        document.getElementById('detail-batch-start').textContent =
-            row.dataset.start || '';
-
-        document.getElementById('detail-batch-graduation').textContent =
-            row.dataset.graduation || '';
+        document.getElementById('detail-batch-academic-year').textContent =
+            row.dataset.academicYear || 'غير محدد';
 
         document.getElementById('detail-batch-coordinator').textContent =
-            row.dataset.coordinator || '';
+            row.dataset.coordinator || 'غير معين';
 
         document.getElementById('detail-batch-students').textContent =
-            (row.dataset.students || 0) + ' طالباً';
+            (row.dataset.students || '0') + ' طالباً';
 
         document.getElementById('detail-batch-status').textContent =
-            getStatusLabel(row.dataset.status);
+            row.dataset.status === 'active'
+                ? 'نشط'
+                : 'غير نشط';
 
         detailsModal.hidden = false;
 
@@ -6307,7 +5243,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // إغلاق نافذة التفاصيل
+    /* ======================================
+       إغلاق نافذة التفاصيل
+    ====================================== */
+
     function closeDetailsModal() {
 
         detailsModal.hidden = true;
@@ -6317,483 +5256,52 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // إنشاء زر إجراءات الجدول
-    function createActionButton(action, label, symbol) {
+    /* ======================================
+       زر إضافة دفعة جديدة
+    ====================================== */
 
-        const button = document.createElement('button');
-
-        button.type = 'button';
-
-        button.className = 'batch-action ' + action;
-
-        button.dataset.action = action;
-
-        button.title = label;
-
-        button.textContent = symbol;
-
-        return button;
-
-    }
-
-
-    // إنشاء صف جديد في الجدول
-    function createBatchRow(data) {
-
-        const row = document.createElement('tr');
-
-        row.dataset.batchId = data.id;
-
-        updateBatchRow(row, data);
-
-        return row;
-
-    }
-
-
-    // تحديث بيانات الصف
-    function updateBatchRow(row, data) {
-
-        row.dataset.batchId = data.id;
-
-        row.dataset.name = data.name;
-
-        row.dataset.code = data.code;
-
-        row.dataset.department = data.department;
-
-        row.dataset.start = data.start;
-
-        row.dataset.graduation = data.graduation;
-
-        row.dataset.coordinator = data.coordinator;
-
-        row.dataset.students = data.students;
-
-        row.dataset.status = data.status;
-
-        row.dataset.description = data.description;
-
-
-        // اسم الدفعة ورمزها
-        const nameCell = document.createElement('td');
-
-        const nameContainer = document.createElement('div');
-
-        nameContainer.className = 'batch-name-cell';
-
-        const name = document.createElement('strong');
-
-        name.textContent = data.name;
-
-        const code = document.createElement('small');
-
-        code.textContent = data.code;
-
-        nameContainer.append(name, code);
-
-        nameCell.appendChild(nameContainer);
-
-
-        // القسم
-        const departmentCell = document.createElement('td');
-
-        departmentCell.textContent = data.department;
-
-
-        // عام الالتحاق
-        const startCell = document.createElement('td');
-
-        startCell.textContent = data.start;
-
-
-        // سنة التخرج
-        const graduationCell = document.createElement('td');
-
-        graduationCell.textContent = data.graduation;
-
-
-        // المنسق
-        const coordinatorCell = document.createElement('td');
-
-        coordinatorCell.textContent = data.coordinator;
-
-
-        // عدد الطلاب
-        const studentsCell = document.createElement('td');
-
-        const studentsBadge = document.createElement('span');
-
-        studentsBadge.className = 'batch-student-count';
-
-        studentsBadge.textContent = data.students + ' طالباً';
-
-        studentsCell.appendChild(studentsBadge);
-
-
-        // حالة الدفعة
-        const statusCell = document.createElement('td');
-
-        const statusBadge = document.createElement('span');
-
-        statusBadge.className = 'batch-status ' + data.status;
-
-        statusBadge.textContent = getStatusLabel(data.status);
-
-        statusCell.appendChild(statusBadge);
-
-
-        // الإجراءات
-        const actionsCell = document.createElement('td');
-
-        const actionsContainer = document.createElement('div');
-
-        actionsContainer.className = 'batch-actions';
-
-        actionsContainer.append(
-            createActionButton('view', 'عرض التفاصيل', '◉'),
-            createActionButton('edit', 'تعديل', '✎'),
-            createActionButton('delete', 'حذف', '×')
-        );
-
-        actionsCell.appendChild(actionsContainer);
-
-
-        // استبدال محتويات الصف
-        row.replaceChildren(
-            nameCell,
-            departmentCell,
-            startCell,
-            graduationCell,
-            coordinatorCell,
-            studentsCell,
-            statusCell,
-            actionsCell
-        );
-
-    }
-
-
-    // تحديث الإحصائيات
-    function updateBatchStatistics() {
-
-        const rows = Array.from(tbody.querySelectorAll('tr'));
-
-        let active = 0;
-
-        let completed = 0;
-
-        let students = 0;
-
-        rows.forEach(row => {
-
-            if (row.dataset.status === 'active') {
-                active++;
-            }
-
-            if (row.dataset.status === 'completed') {
-                completed++;
-            }
-
-            students += Number(row.dataset.students || 0);
-
-        });
-
-
-        document.getElementById('batches-total').textContent =
-            rows.length;
-
-        document.getElementById('batches-active').textContent =
-            active;
-
-        document.getElementById('batches-students').textContent =
-            students;
-
-        document.getElementById('batches-completed').textContent =
-            completed;
-
-    }
-
-
-    // البحث والتصفية
-    function filterBatches() {
-
-        const query = searchInput.value.trim().toLowerCase();
-
-        const department = departmentFilter.value;
-
-        const status = statusFilter.value;
-
-        let visibleCount = 0;
-
-
-        tbody.querySelectorAll('tr').forEach(row => {
-
-            const matchesSearch =
-                row.textContent.toLowerCase().includes(query);
-
-            const matchesDepartment =
-                !department ||
-                row.dataset.department === department;
-
-            const matchesStatus =
-                !status ||
-                row.dataset.status === status;
-
-            const show =
-                matchesSearch &&
-                matchesDepartment &&
-                matchesStatus;
-
-            row.hidden = !show;
-
-            if (show) visibleCount++;
-
-        });
-
-
-        emptyMessage.hidden = visibleCount !== 0;
-
-        resultsLabel.textContent =
-            'عرض ' + visibleCount + ' من أصل ' +
-            tbody.querySelectorAll('tr').length + ' دفعات';
-
-    }
-
-
-    // زر إضافة دفعة
     document.getElementById('open-batch-modal')
-        .addEventListener('click', function () {
-
-            openBatchModal();
-
-        });
+        .addEventListener('click', openAddModal);
 
 
-    // إغلاق نافذة الإضافة من جميع الأزرار
-    modal.querySelectorAll('[data-close-batch-modal]')
-        .forEach(button => {
+    /* ======================================
+       أزرار إغلاق النوافذ
+    ====================================== */
+
+    page.querySelectorAll('[data-close-batch-modal]')
+        .forEach(function (button) {
 
             button.addEventListener('click', closeBatchModal);
 
         });
 
 
-    // حفظ الدفعة
-    form.addEventListener('submit', function (event) {
-
-        event.preventDefault();
-
-
-        const data = {
-
-            id: editingRow
-                ? editingRow.dataset.batchId
-                : String(Date.now()),
-
-            name: fields.name.value.trim(),
-
-            code: fields.code.value.trim(),
-
-            department: fields.department.value,
-
-            coordinator: fields.coordinator.value,
-
-            start: fields.start.value,
-
-            graduation: fields.graduation.value,
-
-            students: Number(fields.students.value),
-
-            status: fields.status.value,
-
-            description: fields.description.value.trim()
-
-        };
-
-
-        // التحقق من البيانات
-        if (
-            !data.name ||
-            !data.code ||
-            !data.department ||
-            !data.coordinator ||
-            !data.start ||
-            !data.graduation ||
-            !data.status
-        ) {
-
-            alert('يرجى استكمال جميع البيانات المطلوبة.');
-
-            return;
-
-        }
-
-
-        if (
-            !Number.isInteger(data.students) ||
-            data.students < 0
-        ) {
-
-            alert('يرجى إدخال عدد صحيح للطلاب.');
-
-            return;
-
-        }
-
-
-        if (
-            !Number.isInteger(Number(data.graduation)) ||
-            Number(data.graduation) < 2020 ||
-            Number(data.graduation) > 2100
-        ) {
-
-            alert('يرجى إدخال سنة تخرج صحيحة.');
-
-            return;
-
-        }
-
-
-        // منع تكرار رمز الدفعة
-        const duplicateCode = Array.from(
-            tbody.querySelectorAll('tr')
-        ).some(row => {
-
-            const currentCode =
-                row.dataset.code ||
-                row.cells[0].querySelector('small')?.textContent.trim();
-
-            return row !== editingRow &&
-                currentCode?.toLowerCase() === data.code.toLowerCase();
-
-        });
-
-
-        if (duplicateCode) {
-
-            alert('رمز هذه الدفعة مستخدم مسبقاً.');
-
-            return;
-
-        }
-
-
-        // إضافة أو تعديل
-        if (editingRow) {
-
-            updateBatchRow(editingRow, data);
-
-        } else {
-
-            const newRow = createBatchRow(data);
-
-            tbody.appendChild(newRow);
-
-        }
-
-
-        closeBatchModal();
-
-        updateBatchStatistics();
-
-        filterBatches();
-
-        alert(
-            editingRow
-                ? 'تم تحديث بيانات الدفعة بنجاح.'
-                : 'تمت إضافة الدفعة بنجاح.'
-        );
-
-    });
-
-
-    // إجراءات الجدول: عرض وتعديل وحذف
-    tbody.addEventListener('click', function (event) {
-
-        const button = event.target.closest('[data-action]');
-
-        if (!button) return;
-
-        const row = button.closest('tr');
-
-        if (!row) return;
-
-
-        const action = button.dataset.action;
-
-
-        // عرض التفاصيل
-        if (action === 'view') {
-
-            openDetailsModal(row);
-
-        }
-
-
-        // تعديل الدفعة
-        if (action === 'edit') {
-
-            openBatchModal(row);
-
-        }
-
-
-        // حذف الدفعة
-        if (action === 'delete') {
-
-            const batchName =
-                row.dataset.name || 'هذه الدفعة';
-
-            if (confirm('هل أنت متأكد من حذف ' + batchName + '؟')) {
-
-                row.remove();
-
-                updateBatchStatistics();
-
-                filterBatches();
-
-                alert('تم حذف الدفعة بنجاح.');
-
-            }
-
-        }
-
-    });
-
-
-    // إغلاق نافذة التفاصيل
-    detailsModal.querySelectorAll('[data-close-batch-details]')
-        .forEach(button => {
+    page.querySelectorAll('[data-close-batch-details]')
+        .forEach(function (button) {
 
             button.addEventListener('click', closeDetailsModal);
 
         });
 
 
-    // تشغيل البحث
-    searchInput.addEventListener('input', filterBatches);
+    /* ======================================
+       إغلاق النوافذ باستخدام Escape
+    ====================================== */
 
-
-    // تشغيل تصفية الأقسام
-    departmentFilter.addEventListener('change', filterBatches);
-
-
-    // تشغيل تصفية الحالات
-    statusFilter.addEventListener('change', filterBatches);
-
-
-    // إغلاق النوافذ بزر Escape
     document.addEventListener('keydown', function (event) {
 
         if (event.key === 'Escape') {
 
             if (!modal.hidden) {
+
                 closeBatchModal();
+
             }
 
             if (!detailsModal.hidden) {
+
                 closeDetailsModal();
+
             }
 
         }
@@ -6801,472 +5309,760 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // تشغيل الإحصائيات عند فتح الصفحة
-    updateBatchStatistics();
+    /* ======================================
+       أزرار التعديل وعرض التفاصيل
+    ====================================== */
 
-    filterBatches();
+    tbody.addEventListener('click', function (event) {
 
-});
+        const button = event.target.closest('[data-action]');
 
-/* =====================================================
-   CAPSTONE - COORDINATORS MANAGEMENT
-===================================================== */
+        if (!button) return;
 
-document.addEventListener('DOMContentLoaded', function () {
+        const row = button.closest('[data-batch-id]');
 
-    const page = document.getElementById('coordinators-page');
-
-    // التأكد من أننا داخل صفحة المنسقين
-    if (!page) return;
+        if (!row) return;
 
 
-    // العناصر الرئيسية
-    const modal = document.getElementById('coordinator-modal');
+        if (button.dataset.action === 'edit') {
 
-    const detailsModal = document.getElementById('coordinator-details-modal');
-
-    const form = document.getElementById('coordinator-form');
-
-    const tbody = document.getElementById('coordinators-table-body');
-
-    const searchInput = document.getElementById('coordinator-search');
-
-    const departmentFilter = document.getElementById('coordinator-department-filter');
-
-    const statusFilter = document.getElementById('coordinator-status-filter');
-
-    const emptyMessage = document.getElementById('coordinators-empty');
-
-    const resultsLabel = document.getElementById('coordinators-results');
-
-    let editingRow = null;
-
-
-    // حقول النموذج
-    const fields = {
-
-        id: document.getElementById('coordinator-id'),
-
-        name: document.getElementById('coordinator-name'),
-
-        employeeNumber: document.getElementById('coordinator-employee-number'),
-
-        email: document.getElementById('coordinator-email'),
-
-        phone: document.getElementById('coordinator-phone'),
-
-        department: document.getElementById('coordinator-department'),
-
-        status: document.getElementById('coordinator-status'),
-
-        notes: document.getElementById('coordinator-notes')
-
-    };
-
-
-    // أسماء الحالات
-    function getStatusLabel(status) {
-
-        return status === 'active' ? 'نشط' : 'موقوف';
-
-    }
-
-
-    // تقسيم الدفعات المرتبطة
-    function getBatchesList(value) {
-
-        return (value || '')
-            .split(/[،,|]/)
-            .map(item => item.trim())
-            .filter(Boolean);
-
-    }
-
-
-    // التحكم في ظهور شريط التمرير
-    function updateBodyScroll() {
-
-        if (!modal.hidden || !detailsModal.hidden) {
-
-            document.body.style.overflow = 'hidden';
-
-        } else {
-
-            document.body.style.overflow = '';
+            openEditModal(row);
 
         }
 
-    }
 
+        if (button.dataset.action === 'view') {
 
-    // إنشاء زر إجراء
-    function createActionButton(action, label, symbol) {
-
-        const button = document.createElement('button');
-
-        button.type = 'button';
-
-        button.className = 'coordinator-action ' + action;
-
-        button.dataset.action = action;
-
-        button.title = label;
-
-        button.textContent = symbol;
-
-        return button;
-
-    }
-
-
-    // إنشاء صف جديد
-    function createCoordinatorRow(data) {
-
-        const row = document.createElement('tr');
-
-        updateCoordinatorRow(row, data);
-
-        return row;
-
-    }
-
-
-    // تحديث بيانات المنسق في الجدول
-    function updateCoordinatorRow(row, data) {
-
-        row.dataset.coordinatorId = data.id;
-
-        row.dataset.name = data.name;
-
-        row.dataset.employeeNumber = data.employeeNumber;
-
-        row.dataset.department = data.department;
-
-        row.dataset.email = data.email;
-
-        row.dataset.phone = data.phone;
-
-        row.dataset.batches = data.batches || '';
-
-        row.dataset.status = data.status;
-
-        row.dataset.notes = data.notes || '';
-
-
-        // اسم المنسق والصورة الرمزية
-        const nameCell = document.createElement('td');
-
-        const nameContainer = document.createElement('div');
-
-        nameContainer.className = 'coordinator-name-cell';
-
-        const avatar = document.createElement('div');
-
-        avatar.className = 'coordinator-avatar';
-
-        avatar.textContent = data.name.trim().charAt(0) || 'م';
-
-        const info = document.createElement('div');
-
-        const name = document.createElement('strong');
-
-        name.textContent = data.name;
-
-        const role = document.createElement('small');
-
-        role.textContent = 'منسق أكاديمي';
-
-        info.append(name, role);
-
-        nameContainer.append(avatar, info);
-
-        nameCell.appendChild(nameContainer);
-
-
-        // الرقم الوظيفي
-        const employeeCell = document.createElement('td');
-
-        employeeCell.textContent = data.employeeNumber;
-
-
-        // القسم
-        const departmentCell = document.createElement('td');
-
-        departmentCell.textContent = data.department;
-
-
-        // البريد الإلكتروني
-        const emailCell = document.createElement('td');
-
-        emailCell.textContent = data.email;
-
-
-        // الهاتف
-        const phoneCell = document.createElement('td');
-
-        phoneCell.textContent = data.phone;
-
-
-        // عدد الدفعات
-        const batchesCell = document.createElement('td');
-
-        const batchesBadge = document.createElement('span');
-
-        batchesBadge.className = 'coordinator-batches-count';
-
-        const batches = getBatchesList(data.batches);
-
-        batchesBadge.textContent = batches.length + ' دفعة';
-
-        batchesCell.appendChild(batchesBadge);
-
-
-        // حالة الحساب
-        const statusCell = document.createElement('td');
-
-        const statusBadge = document.createElement('span');
-
-        statusBadge.className = 'coordinator-status ' + data.status;
-
-        statusBadge.textContent = getStatusLabel(data.status);
-
-        statusCell.appendChild(statusBadge);
-
-
-        // أزرار الإجراءات
-        const actionsCell = document.createElement('td');
-
-        const actionsContainer = document.createElement('div');
-
-        actionsContainer.className = 'coordinator-actions';
-
-        const toggleButton = data.status === 'active'
-            ? createActionButton('toggle', 'إيقاف الحساب', 'Ⅱ')
-            : createActionButton('toggle', 'تفعيل الحساب', '▶');
-
-        actionsContainer.append(
-
-            createActionButton('view', 'عرض التفاصيل', '◉'),
-
-            createActionButton('edit', 'تعديل', '✎'),
-
-            toggleButton
-
-        );
-
-        actionsCell.appendChild(actionsContainer);
-
-
-        // استبدال محتويات الصف
-        row.replaceChildren(
-
-            nameCell,
-
-            employeeCell,
-
-            departmentCell,
-
-            emailCell,
-
-            phoneCell,
-
-            batchesCell,
-
-            statusCell,
-
-            actionsCell
-
-        );
-
-    }
-
-
-    // فتح نافذة إضافة وتعديل المنسق
-    function openCoordinatorModal(row = null) {
-
-        editingRow = row;
-
-        form.reset();
-
-        if (row) {
-
-            document.getElementById('coordinator-modal-title').textContent =
-                'تعديل بيانات المنسق';
-
-            fields.id.value = row.dataset.coordinatorId;
-
-            fields.name.value = row.dataset.name;
-
-            fields.employeeNumber.value = row.dataset.employeeNumber;
-
-            fields.email.value = row.dataset.email;
-
-            fields.phone.value = row.dataset.phone;
-
-            fields.department.value = row.dataset.department;
-
-            fields.status.value = row.dataset.status;
-
-            fields.notes.value = row.dataset.notes || '';
-
-        } else {
-
-            document.getElementById('coordinator-modal-title').textContent =
-                'إضافة منسق جديد';
-
-            fields.id.value = '';
-
-            fields.status.value = 'active';
+            openDetailsModal(row);
 
         }
 
-        modal.hidden = false;
-
-        updateBodyScroll();
-
-    }
+    });
 
 
-    // إغلاق نافذة الإضافة والتعديل
-    function closeCoordinatorModal() {
+    /* ======================================
+       تأكيد حذف الدفعة
+    ====================================== */
 
-        modal.hidden = true;
+    page.querySelectorAll('[data-delete-batch]')
+        .forEach(function (deleteForm) {
 
-        form.reset();
+            deleteForm.addEventListener('submit', function (event) {
 
-        editingRow = null;
+                const row = deleteForm.closest('[data-batch-id]');
 
-        updateBodyScroll();
+                const batchName = row?.dataset.name || 'هذه الدفعة';
 
-    }
+                const confirmed = confirm(
+                    'هل أنت متأكد من حذف الدفعة "' +
+                    batchName +
+                    '"؟'
+                );
 
+                if (!confirmed) {
 
-    // فتح نافذة تفاصيل المنسق
-    function openCoordinatorDetails(row) {
+                    event.preventDefault();
 
-        document.getElementById('detail-coordinator-name').textContent =
-            row.dataset.name;
-
-        document.getElementById('detail-coordinator-number').textContent =
-            row.dataset.employeeNumber;
-
-        document.getElementById('detail-coordinator-department').textContent =
-            row.dataset.department;
-
-        document.getElementById('detail-coordinator-email').textContent =
-            row.dataset.email;
-
-        document.getElementById('detail-coordinator-phone').textContent =
-            row.dataset.phone;
-
-        document.getElementById('detail-coordinator-status').textContent =
-            getStatusLabel(row.dataset.status);
-
-
-        // عرض الدفعات المرتبطة
-        const batchesContainer = document.getElementById(
-            'detail-coordinator-batches'
-        );
-
-        batchesContainer.replaceChildren();
-
-        const batches = getBatchesList(row.dataset.batches);
-
-        if (batches.length === 0) {
-
-            batchesContainer.textContent = 'لا توجد دفعات مرتبطة حالياً.';
-
-        } else {
-
-            batches.forEach(batch => {
-
-                const tag = document.createElement('span');
-
-                tag.className = 'coordinator-batch-tag';
-
-                tag.textContent = batch;
-
-                batchesContainer.appendChild(tag);
+                }
 
             });
 
-        }
+        });
 
 
-        // الملاحظات
-        document.getElementById('detail-coordinator-notes').textContent =
-            row.dataset.notes || 'لا توجد ملاحظات إضافية.';
+    /* ======================================
+       البحث والتصفية
+    ====================================== */
+
+    function filterBatches() {
+
+        const query = searchInput.value.trim().toLowerCase();
+
+        const selectedDepartment = departmentFilter.value;
+
+        const selectedStatus = statusFilter.value;
+
+        const rows = tbody.querySelectorAll('[data-batch-id]');
+
+        let visibleCount = 0;
 
 
-        detailsModal.hidden = false;
+        rows.forEach(function (row) {
 
-        updateBodyScroll();
+            const name = (row.dataset.name || '').toLowerCase();
 
-    }
+            const department = (row.dataset.department || '').toLowerCase();
 
+            const academicYear = (row.dataset.academicYear || '').toLowerCase();
 
-    // إغلاق نافذة التفاصيل
-    function closeCoordinatorDetails() {
+            const coordinator = (row.dataset.coordinator || '').toLowerCase();
 
-        detailsModal.hidden = true;
-
-        updateBodyScroll();
-
-    }
+            const id = row.dataset.batchId || '';
 
 
-    // تحديث الإحصائيات
-    function updateCoordinatorStatistics() {
+            const matchesSearch =
 
-        const rows = Array.from(tbody.querySelectorAll('tr'));
+                name.includes(query) ||
 
-        let active = 0;
+                department.includes(query) ||
 
-        let inactive = 0;
+                academicYear.includes(query) ||
 
-        const departments = new Set();
+                coordinator.includes(query) ||
+
+                id.includes(query);
 
 
-        rows.forEach(row => {
+            const matchesDepartment =
 
-            if (row.dataset.status === 'active') {
+                selectedDepartment === '' ||
 
-                active++;
+                row.dataset.departmentId === selectedDepartment;
 
-            } else {
 
-                inactive++;
+            const matchesStatus =
 
-            }
+                selectedStatus === '' ||
 
-            if (row.dataset.department) {
+                row.dataset.status === selectedStatus;
 
-                departments.add(row.dataset.department);
+
+            const visible =
+
+                matchesSearch &&
+
+                matchesDepartment &&
+
+                matchesStatus;
+
+
+            row.hidden = !visible;
+
+
+            if (visible) {
+
+                visibleCount++;
 
             }
 
         });
 
 
-        document.getElementById('coordinators-total').textContent =
-            rows.length;
+        emptyMessage.hidden = visibleCount > 0;
 
-        document.getElementById('coordinators-active').textContent =
-            active;
+        resultsLabel.textContent =
 
-        document.getElementById('coordinators-inactive').textContent =
-            inactive;
+            'عرض ' + visibleCount +
 
-        document.getElementById('coordinators-departments').textContent =
-            departments.size;
+            ' من ' + rows.length +
+
+            ' دفعات';
 
     }
 
 
-    // البحث والتصفية
+    /* ======================================
+       تشغيل البحث والتصفية
+    ====================================== */
+
+    searchInput.addEventListener('input', filterBatches);
+
+    departmentFilter.addEventListener('change', filterBatches);
+
+    statusFilter.addEventListener('change', filterBatches);
+
+
+    /* ======================================
+       استعادة النموذج عند حدوث خطأ
+    ====================================== */
+
+    const hasErrors = form.dataset.hasErrors === '1';
+
+    const oldId = form.dataset.oldId || '';
+
+    const oldName = form.dataset.oldName || '';
+
+    const oldDepartment = form.dataset.oldDepartment || '';
+
+    const oldAcademicYear = form.dataset.oldAcademicYear || '';
+
+
+    if (hasErrors || oldId) {
+
+        let restoreForm = false;
+
+        if (oldId) {
+
+            const row = Array.from(
+
+                tbody.querySelectorAll('[data-batch-id]')
+
+            ).find(function (item) {
+
+                return item.dataset.batchId === oldId;
+
+            });
+
+
+            if (row) {
+
+                openEditModal(row);
+
+                restoreForm = true;
+
+            }
+
+        } else {
+
+            openAddModal();
+
+            restoreForm = true;
+
+        }
+
+
+        if (restoreForm) {
+
+            fields.name.value = oldName;
+
+            fields.department.value = oldDepartment;
+
+            fields.academicYear.value = oldAcademicYear;
+
+        }
+
+    }
+
+
+    /* ======================================
+       التشغيل الأولي
+    ====================================== */
+
+    filterBatches();
+
+});
+
+
+/* =====================================================
+   CAPSTONE - COORDINATORS MANAGEMENT
+   Laravel Backend
+===================================================== */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const page = document.getElementById(
+        'admin-coordinators-backend'
+    );
+
+    if (!page) return;
+
+    const get = id => page.querySelector('#' + id);
+
+    /* ==========================================
+       01. العناصر الرئيسية
+    ========================================== */
+
+    const modal = get('coordinator-modal');
+    const detailsModal = get('coordinator-details-modal');
+    const activateModal = get('coordinator-activate-modal');
+
+    const form = get('coordinator-form');
+    const formMethod = get('coordinator-form-method');
+    const coordinatorId = get('coordinator-id');
+    const operation = get('coordinator-operation');
+
+    const modalTitle = get('coordinator-modal-title');
+    const formHint = get('coordinator-form-hint');
+    const saveButton = get('coordinator-save-button');
+
+    const nameInput = get('coordinator-name');
+    const emailInput = get('coordinator-email');
+    const phoneInput = get('coordinator-phone');
+    const departmentInput = get('coordinator-department');
+
+    const passwordInput = get('coordinator-password');
+
+    const passwordConfirmation = get(
+        'coordinator-password-confirmation'
+    );
+
+    const addButton = get('open-coordinator-modal');
+
+    const searchInput = get('coordinator-search');
+
+    const departmentFilter = get(
+        'coordinator-department-filter'
+    );
+
+    const statusFilter = get('coordinator-status-filter');
+
+    const tableBody = get('coordinators-table-body');
+    const emptyState = get('coordinators-empty');
+    const results = get('coordinators-results');
+
+    const activateForm = get('coordinator-activate-form');
+    const activateId = get('activate-coordinator-id');
+    const activateName = get('activate-coordinator-name');
+
+    const activateDepartment = get(
+        'activate-coordinator-department'
+    );
+
+    const rows = Array.from(
+        tableBody.querySelectorAll('[data-coordinator-id]')
+    );
+
+
+    /* ==========================================
+       02. فتح وإغلاق النوافذ
+    ========================================== */
+
+    function openModal(target) {
+
+        target.hidden = false;
+        document.body.style.overflow = 'hidden';
+
+    }
+
+    function closeModal(target) {
+
+        target.hidden = true;
+
+        if (
+            modal.hidden &&
+            detailsModal.hidden &&
+            activateModal.hidden
+        ) {
+            document.body.style.overflow = '';
+        }
+
+    }
+
+    page.querySelectorAll('[data-close-coordinator-modal]')
+        .forEach(button => {
+
+            button.addEventListener('click', () => {
+                closeModal(modal);
+            });
+
+        });
+
+    page.querySelectorAll('[data-close-coordinator-details]')
+        .forEach(button => {
+
+            button.addEventListener('click', () => {
+                closeModal(detailsModal);
+            });
+
+        });
+
+    page.querySelectorAll('[data-close-coordinator-activate]')
+        .forEach(button => {
+
+            button.addEventListener('click', () => {
+                closeModal(activateModal);
+            });
+
+        });
+
+    document.addEventListener('keydown', event => {
+
+        if (event.key !== 'Escape') return;
+
+        closeModal(modal);
+        closeModal(detailsModal);
+        closeModal(activateModal);
+
+    });
+
+
+    /* ==========================================
+       03. تحديد الأقسام المتاحة
+    ========================================== */
+
+    function updateDepartmentOptions(currentId = '') {
+
+        Array.from(departmentInput.options)
+            .forEach(option => {
+
+                if (!option.value) return;
+
+                const assignedTo =
+                    option.dataset.assignedTo || '';
+
+                option.disabled =
+                    assignedTo !== '' &&
+                    assignedTo !== String(currentId);
+
+            });
+
+    }
+
+
+    /* ==========================================
+       04. إعداد حقول كلمة المرور
+    ========================================== */
+
+    function configurePassword(required) {
+
+        passwordInput.value = '';
+        passwordConfirmation.value = '';
+
+        passwordInput.required = required;
+        passwordConfirmation.required = required;
+
+        passwordConfirmation.setCustomValidity('');
+
+        passwordInput.placeholder = required
+            ? '8 أحرف على الأقل'
+            : 'اترك الحقل فارغاً للإبقاء على كلمة المرور';
+
+        passwordConfirmation.placeholder = required
+            ? 'أعد إدخال كلمة المرور'
+            : 'تأكيد كلمة المرور الجديدة';
+
+    }
+
+    function validatePasswords() {
+
+        const matches =
+            passwordInput.value ===
+            passwordConfirmation.value;
+
+        passwordConfirmation.setCustomValidity(
+            matches ? '' : 'كلمتا المرور غير متطابقتين.'
+        );
+
+    }
+
+    passwordInput.addEventListener(
+        'input',
+        validatePasswords
+    );
+
+    passwordConfirmation.addEventListener(
+        'input',
+        validatePasswords
+    );
+
+
+    /* ==========================================
+       05. إضافة منسق جديد
+    ========================================== */
+
+    function openCreateModal() {
+
+        form.reset();
+
+        form.action = form.dataset.storeUrl;
+
+        formMethod.disabled = true;
+
+        coordinatorId.value = '';
+        operation.value = 'create';
+
+        nameInput.value = '';
+        emailInput.value = '';
+        phoneInput.value = '';
+
+        updateDepartmentOptions();
+
+        departmentInput.disabled = false;
+        departmentInput.required = true;
+        departmentInput.value = '';
+
+        configurePassword(true);
+
+        modalTitle.textContent = 'إضافة منسق جديد';
+
+        saveButton.textContent = 'حفظ بيانات المنسق';
+
+        formHint.textContent =
+            'يتم إنشاء الحساب بدور منسق أكاديمي وتفعيله تلقائياً عند الحفظ.';
+
+        openModal(modal);
+
+        nameInput.focus();
+
+    }
+
+    addButton.addEventListener('click', () => {
+
+        if (!addButton.disabled) {
+            openCreateModal();
+        }
+
+    });
+
+
+    /* ==========================================
+       06. تعديل بيانات المنسق
+    ========================================== */
+
+    function openEditModal(row) {
+
+        const data = row.dataset;
+
+        form.reset();
+
+        form.action = data.updateUrl;
+
+        formMethod.disabled = false;
+        formMethod.value = 'PUT';
+
+        coordinatorId.value = data.coordinatorId;
+        operation.value = 'update';
+
+        nameInput.value = data.name || '';
+        emailInput.value = data.email || '';
+        phoneInput.value = data.phone || '';
+
+        updateDepartmentOptions(data.coordinatorId);
+
+        departmentInput.value = data.departmentId || '';
+
+        const isActive = data.status === 'active';
+
+        departmentInput.required = isActive;
+        departmentInput.disabled = !isActive;
+
+        configurePassword(false);
+
+        modalTitle.textContent = 'تعديل بيانات المنسق';
+
+        saveButton.textContent = 'حفظ التعديلات';
+
+        formHint.textContent = isActive
+            ? 'يمكن تعديل بيانات المنسق والقسم الأكاديمي. اترك كلمة المرور فارغة إذا لم ترغب في تغييرها.'
+            : 'يمكن تعديل البيانات الشخصية للحساب الموقوف. يتم تعيين القسم عند إعادة تفعيل الحساب.';
+
+        openModal(modal);
+
+        nameInput.focus();
+
+    }
+
+
+    /* ==========================================
+       07. عرض تفاصيل المنسق
+    ========================================== */
+
+    function openDetailsModal(row) {
+
+        const data = row.dataset;
+
+        get('detail-coordinator-name').textContent =
+            data.name || '—';
+
+        get('detail-coordinator-number').textContent =
+            '#' + data.coordinatorId;
+
+        get('detail-coordinator-department').textContent =
+            data.department || 'دون قسم';
+
+        get('detail-coordinator-email').textContent =
+            data.email || '—';
+
+        get('detail-coordinator-phone').textContent =
+            data.phone || '—';
+
+        get('detail-coordinator-status').textContent =
+            data.status === 'active' ? 'نشط' : 'موقوف';
+
+        const batchesContainer = get(
+            'detail-coordinator-batches'
+        );
+
+        batchesContainer.replaceChildren();
+
+        let batches = [];
+
+        try {
+
+            batches = JSON.parse(data.batches || '[]');
+
+            if (!Array.isArray(batches)) {
+                batches = [];
+            }
+
+        } catch (error) {
+
+            batches = [];
+
+        }
+
+        if (batches.length === 0) {
+
+            const message = document.createElement('p');
+
+            message.textContent =
+                'لا توجد دفعات مرتبطة بهذا المنسق حالياً.';
+
+            batchesContainer.appendChild(message);
+
+        } else {
+
+            batches.forEach(batch => {
+
+                const item = document.createElement('div');
+
+                item.className = 'coordinator-batch-item';
+
+                item.textContent = batch;
+
+                batchesContainer.appendChild(item);
+
+            });
+
+        }
+
+        openModal(detailsModal);
+
+    }
+
+
+    /* ==========================================
+       08. إعادة تفعيل حساب المنسق
+    ========================================== */
+
+    function openActivateModal(row) {
+
+        const data = row.dataset;
+
+        activateForm.reset();
+
+        activateForm.action = data.activateUrl;
+
+        activateId.value = data.coordinatorId;
+
+        activateName.textContent = data.name;
+
+        activateDepartment.value = '';
+
+        openModal(activateModal);
+
+        activateDepartment.focus();
+
+    }
+
+
+    /* ==========================================
+       09. إجراءات جدول المنسقين
+    ========================================== */
+
+    tableBody.addEventListener('click', event => {
+
+        const button = event.target.closest(
+            'button[data-action]'
+        );
+
+        if (!button || button.disabled) return;
+
+        const row = button.closest(
+            '[data-coordinator-id]'
+        );
+
+        if (!row) return;
+
+        switch (button.dataset.action) {
+
+            case 'view':
+
+                openDetailsModal(row);
+                break;
+
+            case 'edit':
+
+                openEditModal(row);
+                break;
+
+            case 'activate':
+
+                openActivateModal(row);
+                break;
+
+        }
+
+    });
+
+
+    /* ==========================================
+       10. تأكيد تعطيل الحساب
+    ========================================== */
+
+    page.querySelectorAll('[data-deactivate-coordinator]')
+        .forEach(deactivateForm => {
+
+            deactivateForm.addEventListener(
+                'submit',
+                event => {
+
+                    const confirmed = window.confirm(
+                        'هل أنت متأكد من تعطيل حساب المنسق؟\n\n' +
+                        'سيتم إيقاف إمكانية تسجيل دخوله وتحرير القسم الأكاديمي، مع الاحتفاظ ببيانات حسابه.'
+                    );
+
+                    if (!confirmed) {
+                        event.preventDefault();
+                    }
+
+                }
+            );
+
+        });
+
+
+    /* ==========================================
+       11. التحقق قبل إرسال النماذج
+    ========================================== */
+
+    form.addEventListener('submit', event => {
+
+        nameInput.value = nameInput.value.trim();
+        emailInput.value = emailInput.value.trim();
+        phoneInput.value = phoneInput.value.trim();
+
+        validatePasswords();
+
+        if (!form.reportValidity()) {
+
+            event.preventDefault();
+            return;
+
+        }
+
+        // السماح بإرسال النموذج إلى Laravel
+
+    });
+
+    activateForm.addEventListener('submit', event => {
+
+        if (!activateForm.reportValidity()) {
+
+            event.preventDefault();
+            return;
+
+        }
+
+        const confirmed = window.confirm(
+            'هل تريد إعادة تفعيل حساب المنسق وربطه بالقسم المحدد؟'
+        );
+
+        if (!confirmed) {
+            event.preventDefault();
+        }
+
+    });
+
+
+    /* ==========================================
+       12. البحث والتصفية
+    ========================================== */
+
     function filterCoordinators() {
 
-        const query = searchInput.value.trim().toLowerCase();
+        const query =
+            searchInput.value.trim().toLowerCase();
 
         const department = departmentFilter.value;
 
@@ -7274,399 +6070,207 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let visibleCount = 0;
 
+        rows.forEach(row => {
 
-        tbody.querySelectorAll('tr').forEach(row => {
+            const data = row.dataset;
 
-            const searchableText = [
-
-                row.dataset.name,
-
-                row.dataset.employeeNumber,
-
-                row.dataset.department,
-
-                row.dataset.email,
-
-                row.dataset.phone
-
+            const content = [
+                data.coordinatorId,
+                '#' + data.coordinatorId,
+                data.name,
+                data.email,
+                data.phone,
+                data.department
             ].join(' ').toLowerCase();
 
-
-            const matchesSearch = searchableText.includes(query);
+            const matchesSearch =
+                content.includes(query);
 
             const matchesDepartment =
-                !department ||
-                row.dataset.department === department;
+                department === '' ||
+                (
+                    department === 'unassigned' &&
+                    !data.departmentId
+                ) ||
+                department === data.departmentId;
 
             const matchesStatus =
-                !status ||
-                row.dataset.status === status;
+                status === '' ||
+                status === data.status;
 
-
-            const show =
+            const visible =
                 matchesSearch &&
                 matchesDepartment &&
                 matchesStatus;
 
+            row.hidden = !visible;
 
-            row.hidden = !show;
-
-            if (show) visibleCount++;
+            if (visible) {
+                visibleCount++;
+            }
 
         });
 
+        emptyState.hidden = visibleCount > 0;
 
-        emptyMessage.hidden = visibleCount !== 0;
+        results.textContent =
+            `عرض ${visibleCount} من أصل ${rows.length} منسق`;
 
-        resultsLabel.textContent =
-            'عرض ' + visibleCount + ' من أصل ' +
-            tbody.querySelectorAll('tr').length + ' منسقين';
+    }
+
+    searchInput.addEventListener(
+        'input',
+        filterCoordinators
+    );
+
+    departmentFilter.addEventListener(
+        'change',
+        filterCoordinators
+    );
+
+    statusFilter.addEventListener(
+        'change',
+        filterCoordinators
+    );
+
+
+    /* ==========================================
+       13. استعادة النموذج عند أخطاء Laravel
+    ========================================== */
+
+    function restoreFormAfterValidation() {
+
+        if (form.dataset.hasErrors !== '1') return;
+
+        const oldOperation = form.dataset.oldOperation;
+        const oldId = form.dataset.oldId;
+
+        const row = rows.find(item => {
+
+            return item.dataset.coordinatorId === oldId;
+
+        });
+
+        if (oldOperation === 'activate') {
+
+            if (!row) return;
+
+            openActivateModal(row);
+
+            activateDepartment.value =
+                form.dataset.oldDepartment || '';
+
+            return;
+
+        }
+
+        if (oldOperation === 'update') {
+
+            if (!row) return;
+
+            openEditModal(row);
+
+        } else if (oldOperation === 'create') {
+
+            openCreateModal();
+
+        } else {
+
+            return;
+
+        }
+
+        nameInput.value = form.dataset.oldName || '';
+
+        emailInput.value = form.dataset.oldEmail || '';
+
+        phoneInput.value = form.dataset.oldPhone || '';
+
+        departmentInput.value =
+            form.dataset.oldDepartment || '';
+
+        // لا تتم استعادة كلمات المرور لأسباب أمنية
 
     }
 
 
-    // زر إضافة منسق جديد
-    document.getElementById('open-coordinator-modal')
-        .addEventListener('click', function () {
-
-            openCoordinatorModal();
-
-        });
-
-
-    // إغلاق نافذة الإضافة
-    modal.querySelectorAll('[data-close-coordinator-modal]')
-        .forEach(button => {
-
-            button.addEventListener('click', closeCoordinatorModal);
-
-        });
-
-
-    // حفظ بيانات المنسق
-    form.addEventListener('submit', function (event) {
-
-        event.preventDefault();
-
-        const wasEditing = Boolean(editingRow);
-
-
-        const data = {
-
-            id: editingRow
-                ? editingRow.dataset.coordinatorId
-                : String(Date.now()),
-
-            name: fields.name.value.trim(),
-
-            employeeNumber: fields.employeeNumber.value.trim(),
-
-            email: fields.email.value.trim(),
-
-            phone: fields.phone.value.trim(),
-
-            department: fields.department.value,
-
-            status: fields.status.value,
-
-            batches: editingRow &&
-                editingRow.dataset.department === fields.department.value
-                ? editingRow.dataset.batches || ''
-                : '',
-
-            notes: fields.notes.value.trim()
-
-        };
-
-
-        // التحقق من البيانات
-        if (
-
-            !data.name ||
-
-            !data.employeeNumber ||
-
-            !data.email ||
-
-            !data.phone ||
-
-            !data.department
-
-        ) {
-
-            alert('يرجى استكمال جميع البيانات المطلوبة.');
-
-            return;
-
-        }
-
-
-        // منع تكرار الرقم الوظيفي
-        const duplicateNumber = Array.from(
-
-            tbody.querySelectorAll('tr')
-
-        ).some(row => {
-
-            return row !== editingRow &&
-
-                row.dataset.employeeNumber.toLowerCase() ===
-                data.employeeNumber.toLowerCase();
-
-        });
-
-
-        if (duplicateNumber) {
-
-            alert('هذا الرقم الوظيفي مستخدم مسبقاً.');
-
-            return;
-
-        }
-
-
-        // منع تكرار البريد الإلكتروني
-        const duplicateEmail = Array.from(
-
-            tbody.querySelectorAll('tr')
-
-        ).some(row => {
-
-            return row !== editingRow &&
-
-                row.dataset.email.toLowerCase() ===
-                data.email.toLowerCase();
-
-        });
-
-
-        if (duplicateEmail) {
-
-            alert('هذا البريد الإلكتروني مسجل مسبقاً.');
-
-            return;
-
-        }
-
-
-        // إضافة أو تعديل
-        if (editingRow) {
-
-            updateCoordinatorRow(editingRow, data);
-
-        } else {
-
-            const newRow = createCoordinatorRow(data);
-
-            tbody.appendChild(newRow);
-
-        }
-
-
-        // إغلاق النافذة وتحديث الصفحة
-        closeCoordinatorModal();
-
-        updateCoordinatorStatistics();
-
-        filterCoordinators();
-
-
-        alert(
-
-            wasEditing
-
-                ? 'تم تحديث بيانات المنسق بنجاح.'
-
-                : 'تمت إضافة المنسق بنجاح.'
-
-        );
-
-    });
-
-
-    // إجراءات الجدول
-    tbody.addEventListener('click', function (event) {
-
-        const button = event.target.closest('[data-action]');
-
-        if (!button) return;
-
-        const row = button.closest('tr');
-
-        if (!row) return;
-
-
-        const action = button.dataset.action;
-
-
-        // عرض التفاصيل
-        if (action === 'view') {
-
-            openCoordinatorDetails(row);
-
-        }
-
-
-        // تعديل البيانات
-        if (action === 'edit') {
-
-            openCoordinatorModal(row);
-
-        }
-
-
-        // تفعيل وإيقاف الحساب
-        if (action === 'toggle') {
-
-            const isActive = row.dataset.status === 'active';
-
-            const newStatus = isActive ? 'inactive' : 'active';
-
-            const actionText = isActive ? 'إيقاف' : 'تفعيل';
-
-            const confirmed = confirm(
-
-                'هل أنت متأكد من ' + actionText +
-                ' حساب المنسق ' + row.dataset.name + '؟'
-
-            );
-
-
-            if (!confirmed) return;
-
-
-            const data = {
-
-                id: row.dataset.coordinatorId,
-
-                name: row.dataset.name,
-
-                employeeNumber: row.dataset.employeeNumber,
-
-                email: row.dataset.email,
-
-                phone: row.dataset.phone,
-
-                department: row.dataset.department,
-
-                batches: row.dataset.batches,
-
-                status: newStatus,
-
-                notes: row.dataset.notes
-
-            };
-
-
-            updateCoordinatorRow(row, data);
-
-            updateCoordinatorStatistics();
-
-            filterCoordinators();
-
-
-            alert(
-
-                newStatus === 'active'
-
-                    ? 'تم تفعيل حساب المنسق بنجاح.'
-
-                    : 'تم إيقاف حساب المنسق بنجاح.'
-
-            );
-
-        }
-
-    });
-
-
-    // إغلاق نافذة التفاصيل
-    detailsModal.querySelectorAll('[data-close-coordinator-details]')
-        .forEach(button => {
-
-            button.addEventListener('click', closeCoordinatorDetails);
-
-        });
-
-
-    // تشغيل البحث
-    searchInput.addEventListener('input', filterCoordinators);
-
-
-    // تصفية الأقسام
-    departmentFilter.addEventListener('change', filterCoordinators);
-
-
-    // تصفية الحالات
-    statusFilter.addEventListener('change', filterCoordinators);
-
-
-    // إغلاق النوافذ بزر Escape
-    document.addEventListener('keydown', function (event) {
-
-        if (event.key === 'Escape') {
-
-            if (!modal.hidden) {
-
-                closeCoordinatorModal();
-
-            }
-
-            if (!detailsModal.hidden) {
-
-                closeCoordinatorDetails();
-
-            }
-
-        }
-
-    });
-
-
-    // تشغيل الإحصائيات عند فتح الصفحة
-    updateCoordinatorStatistics();
+    /* ==========================================
+       14. التهيئة الأولية
+    ========================================== */
 
     filterCoordinators();
+
+    restoreFormAfterValidation();
 
 });
 
 /* ==========================================
    COORDINATOR - STUDENTS MANAGEMENT
-   Frontend UI
+   Backend Integration
 ========================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const page = document.getElementById('coordinator-students-page');
+    const page = document.getElementById(
+        'coordinator-students-page'
+    );
 
-    if (!page) return;
+    if (!page || page.dataset.backend !== 'true') return;
 
     const $ = id => document.getElementById(id);
 
     const modal = $('student-modal');
-    const importModal = $('student-import-modal');
     const form = $('student-form');
-    const importForm = $('student-import-form');
+    const batchSelect = $('student-batch');
+    const academicYear = $('student-academic-year');
+
+
+    // تحديث العام الدراسي حسب الدفعة
+
+    function updateAcademicYear() {
+
+        const selected =
+            batchSelect.options[batchSelect.selectedIndex];
+
+        academicYear.value =
+            selected?.dataset.year || '';
+
+    }
+
+    batchSelect.addEventListener(
+        'change',
+        updateAcademicYear
+    );
 
 
     // فتح نموذج إضافة طالب
 
-    $('open-student-modal').addEventListener('click', function () {
+    $('open-student-modal').addEventListener(
+        'click',
+        function () {
 
-        form.reset();
+            form.reset();
 
-        $('student-id').value = '';
+            $('student-full-name').value = '';
+            $('student-university-id').value = '';
+            $('student-email').value = '';
+            $('student-phone').value = '';
 
-        $('student-modal-title').textContent = 'إضافة طالب جديد';
+            batchSelect.value = '';
 
-        modal.hidden = false;
+            updateAcademicYear();
 
-    });
+            modal.hidden = false;
+
+            $('student-full-name').focus();
+
+        }
+    );
 
 
-    // إغلاق نموذج الطالب
+    // إغلاق النموذج
 
-    document.querySelectorAll('[data-close-student-modal]')
+    page.querySelectorAll('[data-close-student-modal]')
         .forEach(button => {
 
             button.addEventListener('click', function () {
@@ -7678,192 +6282,54 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
 
-    // فتح نافذة استيراد ملف
-
-    $('open-student-import').addEventListener('click', function () {
-
-        importForm.reset();
-
-        $('student-import-summary').hidden = true;
-
-        $('student-selected-file').textContent =
-            'لم يتم اختيار ملف بعد';
-
-        importModal.hidden = false;
-
-    });
-
-
-    // إغلاق نافذة الاستيراد
-
-    document.querySelectorAll('[data-close-student-import]')
-        .forEach(button => {
-
-            button.addEventListener('click', function () {
-
-                importModal.hidden = true;
-
-            });
-
-        });
-
-
-    // عرض اسم الملف المختار
-
-    $('student-import-file').addEventListener('change', function () {
-
-        const file = this.files[0];
-
-        $('student-selected-file').textContent = file
-
-            ? file.name
-
-            : 'لم يتم اختيار ملف بعد';
-
-        $('student-import-summary').hidden = true;
-
-    });
-
-
-    // معاينة زر حفظ الطالب
-
-    form.addEventListener('submit', function (event) {
-
-        event.preventDefault();
-
-        alert('معاينة النموذج ناجحة. سيتم تفعيل الحفظ عند ربط قاعدة البيانات.');
-
-        modal.hidden = true;
-
-    });
-
-
-    // معاينة زر استيراد الملف
-
-    importForm.addEventListener('submit', function (event) {
-
-        event.preventDefault();
-
-        const file = $('student-import-file').files[0];
-
-        const summary = $('student-import-summary');
-
-        summary.hidden = false;
-
-        summary.textContent = file
-
-            ? 'تم اختيار الملف: ' + file.name +
-              ' — الاستيراد الفعلي سيتم لاحقاً.'
-
-            : 'يرجى اختيار ملف الطلاب أولاً.';
-
-    });
-
-
-    // معاينة زر التصدير
-
-    $('export-students-btn').addEventListener('click', function () {
-
-        alert('سيتم تفعيل تصدير بيانات الطلاب في مرحلة الربط البرمجي.');
-
-    });
-
-
-    // معاينة زر تحميل نموذج Excel
-
-    $('download-students-template').addEventListener('click', function () {
-
-        alert('سيتم تجهيز نموذج Excel في مرحلة الربط البرمجي.');
-
-    });
-
-
-    // أزرار تعديل وتفعيل وإيقاف الطالب
-
-    $('students-table-body').addEventListener('click', function (event) {
-
-        const button = event.target.closest('[data-action]');
-
-        if (!button) return;
-
-        const row = button.closest('tr');
-
-        if (!row) return;
-
-
-        // تعديل بيانات الطالب
-
-        if (button.dataset.action === 'edit') {
-
-            $('student-modal-title').textContent = 'تعديل بيانات الطالب';
-
-            $('student-id').value = row.dataset.studentId;
-
-            $('student-full-name').value = row.dataset.studentName;
-
-            $('student-university-id').value = row.dataset.studentNumber;
-
-            $('student-email').value = row.dataset.studentEmail;
-
-            $('student-phone').value = row.dataset.studentPhone;
-
-            $('student-department').value = row.dataset.studentDepartment;
-
-            $('student-batch').value = row.dataset.studentBatch;
-
-            $('student-academic-year').value = row.dataset.studentYear;
-
-            $('student-status').value = row.dataset.studentStatus;
-
-            modal.hidden = false;
-
-        }
-
-
-        // معاينة التفعيل والإيقاف
-
-        if (button.dataset.action === 'toggle') {
-
-            alert('سيتم ربط حالة حساب الطالب بقاعدة البيانات لاحقاً.');
-
-        }
-
-    });
-
-
     // البحث والتصفية
 
     function filterStudents() {
 
-        const query = $('student-search').value.trim().toLowerCase();
+        const query = $('student-search')
+            .value.trim().toLowerCase();
 
-        const department = $('student-department-filter').value;
+        const department =
+            $('student-department-filter').value;
 
-        const batch = $('student-batch-filter').value;
+        const batch =
+            $('student-batch-filter').value;
 
-        const status = $('student-status-filter').value;
+        const status =
+            $('student-status-filter').value;
 
-        const rows = $('students-table-body').querySelectorAll('tr');
+        const rows = $('students-table-body')
+            .querySelectorAll('tr[data-student-id]');
 
         let visible = 0;
 
-
         rows.forEach(row => {
 
+            const searchableText = [
+
+                row.dataset.studentName,
+                row.dataset.studentNumber,
+                row.dataset.studentEmail
+
+            ].join(' ').toLowerCase();
+
             const matchesSearch =
-                row.textContent.toLowerCase().includes(query);
+                searchableText.includes(query);
 
             const matchesDepartment =
-                !department || row.dataset.studentDepartment === department;
+                !department ||
+                row.dataset.studentDepartment === department;
 
             const matchesBatch =
-                !batch || row.dataset.studentBatch === batch;
+                !batch ||
+                row.dataset.studentBatch === batch;
 
             const matchesStatus =
-                !status || row.dataset.studentStatus === status;
+                !status ||
+                row.dataset.studentStatus === status;
 
-
-            const show = matchesSearch &&
+            const show =
+                matchesSearch &&
                 matchesDepartment &&
                 matchesBatch &&
                 matchesStatus;
@@ -7874,7 +6340,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         });
 
-
         $('students-empty').hidden = visible !== 0;
 
         $('students-results').textContent =
@@ -7882,32 +6347,92 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
+    $('student-search').addEventListener(
+        'input',
+        filterStudents
+    );
 
-    $('student-search').addEventListener('input', filterStudents);
+    $('student-department-filter').addEventListener(
+        'change',
+        filterStudents
+    );
 
-    $('student-department-filter').addEventListener('change', filterStudents);
+    $('student-batch-filter').addEventListener(
+        'change',
+        filterStudents
+    );
 
-    $('student-batch-filter').addEventListener('change', filterStudents);
+    $('student-status-filter').addEventListener(
+        'change',
+        filterStudents
+    );
 
-    $('student-status-filter').addEventListener('change', filterStudents);
+
+    // تأكيد إعادة إصدار رمز التفعيل
+
+    page.querySelectorAll('[data-regenerate-code]')
+        .forEach(codeForm => {
+
+            codeForm.addEventListener('submit', function (event) {
+
+                const confirmed = confirm(
+                    'هل تريد إصدار رمز تفعيل جديد؟ ' +
+                    'سيتم إلغاء صلاحية الرمز السابق.'
+                );
+
+                if (!confirmed) {
+
+                    event.preventDefault();
+
+                }
+
+            });
+
+        });
 
 
-    // إغلاق النوافذ عند الضغط خارجها
+    // نسخ رمز التفعيل
+
+    const copyButton = $('copy-activation-code');
+
+    if (copyButton) {
+
+        copyButton.addEventListener('click', async function () {
+
+            const code = $('generated-activation-code')
+                .textContent.trim();
+
+            try {
+
+                await navigator.clipboard.writeText(code);
+
+                copyButton.textContent = 'تم النسخ ✓';
+
+            } catch (error) {
+
+                alert('تعذر النسخ التلقائي. يرجى نسخ الرمز يدوياً.');
+
+            }
+
+        });
+
+    }
+
+
+    // إغلاق النافذة عند الضغط خارجها
 
     modal.addEventListener('click', function (event) {
 
-        if (event.target === modal) modal.hidden = true;
+        if (event.target === modal) {
+
+            modal.hidden = true;
+
+        }
 
     });
 
-    importModal.addEventListener('click', function (event) {
 
-        if (event.target === importModal) importModal.hidden = true;
-
-    });
-
-
-    // إغلاق النوافذ باستخدام Escape
+    // إغلاق النافذة باستخدام Escape
 
     document.addEventListener('keydown', function (event) {
 
@@ -7915,10 +6440,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
             modal.hidden = true;
 
-            importModal.hidden = true;
-
         }
 
     });
+
+
+    // إعادة فتح النموذج عند وجود أخطاء Validation
+
+    if (form.dataset.reopen === 'true') {
+
+        modal.hidden = false;
+
+    }
+
+
+    // تهيئة الصفحة
+
+    updateAcademicYear();
+
+    filterStudents();
 
 });

@@ -5,14 +5,17 @@
 
 @section('content')
 
-<div class="profile-page" id="student-profile-page">
+<div class="profile-page" id="student-profile-backend">
 
     {{-- عنوان الصفحة --}}
 
     <section class="profile-heading">
 
         <div>
-            <span class="profile-eyebrow">إعدادات الحساب</span>
+
+            <span class="profile-eyebrow">
+                إعدادات الحساب
+            </span>
 
             <h1>الملف الشخصي</h1>
 
@@ -20,14 +23,62 @@
                 أدِر معلوماتك الشخصية والأكاديمية،
                 واحتفظ ببيانات حسابك محدثة.
             </p>
+
         </div>
 
         <span class="profile-status">
+
             <span></span>
+
             حساب الطالب
+
         </span>
 
     </section>
+
+
+    {{-- رسائل نجاح العمليات --}}
+
+    @if (session('success'))
+
+        <section class="profile-section" role="status">
+
+            <p style="color: #4B5A3C;">
+
+                ✓ {{ session('success') }}
+
+            </p>
+
+        </section>
+
+    @endif
+
+
+    {{-- رسائل أخطاء التحقق --}}
+
+    @if ($errors->any())
+
+        <section class="profile-section" role="alert">
+
+            <div style="color: #B42318;">
+
+                <strong>يرجى مراجعة البيانات التالية:</strong>
+
+                <ul>
+
+                    @foreach ($errors->all() as $error)
+
+                        <li>{{ $error }}</li>
+
+                    @endforeach
+
+                </ul>
+
+            </div>
+
+        </section>
+
+    @endif
 
 
     {{-- بطاقة الملف الشخصي الرئيسية --}}
@@ -38,43 +89,36 @@
 
             <div class="profile-avatar-wrapper">
 
-                <div class="profile-avatar" id="profile-avatar-preview">
-                    <span>ط</span>
+                <div class="profile-avatar">
+
+                    <span>
+                        {{ mb_substr(trim($user->name), 0, 1) }}
+                    </span>
+
                 </div>
 
-                <label for="profile-photo-input"
-                       class="profile-photo-edit"
-                       title="تغيير الصورة">
-                    ✎
-                </label>
-
-                <input
-                    type="file"
-                    id="profile-photo-input"
-                    accept="image/*"
-                    hidden
-                >
-
             </div>
+
 
             <div class="profile-overview-info">
 
                 <span class="profile-welcome">
+
                     مرحباً بك في منصة Capstone
+
                 </span>
 
-                <h2 id="profile-display-name">
-                    اسم الطالب
-                </h2>
+                <h2>{{ $user->name }}</h2>
 
-                <p id="profile-display-email">
-                    البريد الإلكتروني الجامعي
-                </p>
+                <p>{{ $user->email }}</p>
 
                 <div class="profile-tags">
 
                     <span>طالب</span>
-                    <span>عضو في المنصة</span>
+
+                    <span>
+                        {{ $user->is_active ? 'حساب نشط' : 'حساب غير نشط' }}
+                    </span>
 
                 </div>
 
@@ -82,13 +126,16 @@
 
         </div>
 
+
         <div class="profile-overview-side">
 
             <span>الحساب الشخصي</span>
 
             <strong>Capstone</strong>
 
-            <small>منصة إدارة دورة حياة مشاريع التخرج</small>
+            <small>
+                منصة إدارة دورة حياة مشاريع التخرج
+            </small>
 
         </div>
 
@@ -102,89 +149,117 @@
         <div class="profile-section-heading">
 
             <div class="profile-section-icon">
+
                 ♙
+
             </div>
 
             <div>
+
                 <h2>المعلومات الشخصية</h2>
 
                 <p>
                     المعلومات الأساسية الخاصة بحسابك الشخصي.
                 </p>
+
             </div>
 
         </div>
 
 
-        <form id="profile-info-form" onsubmit="return false">
+        <form method="POST"
+              action="{{ route('student.profile.update') }}">
+
+            @csrf
+
+            @method('PATCH')
+
 
             <div class="profile-fields-grid">
+
+                {{-- الاسم الكامل --}}
 
                 <div class="profile-field">
 
                     <label for="profile-name">
+
                         الاسم الكامل
+
                     </label>
 
                     <input
                         type="text"
                         id="profile-name"
-                        name="name"
-                        placeholder="أدخل اسمك الكامل"
+                        value="{{ $user->name }}"
+                        readonly
                     >
 
                 </div>
 
 
+                {{-- البريد الإلكتروني --}}
+
                 <div class="profile-field">
 
                     <label for="profile-email">
-                        البريد الإلكتروني
+
+                        البريد الإلكتروني الجامعي
+
                     </label>
 
                     <input
                         type="email"
                         id="profile-email"
-                        name="email"
-                        placeholder="example@university.edu"
+                        value="{{ $user->email }}"
+                        readonly
                     >
 
                 </div>
 
 
+                {{-- رقم الهاتف --}}
+
                 <div class="profile-field">
 
                     <label for="profile-phone">
+
                         رقم الهاتف
+
                     </label>
 
                     <input
                         type="tel"
                         id="profile-phone"
                         name="phone"
+                        value="{{ old('phone', $user->phone) }}"
                         placeholder="أدخل رقم الهاتف"
+                        maxlength="20"
+                        autocomplete="tel"
+                        dir="ltr"
                     >
 
-                </div>
+                    @error('phone')
 
+                        <small style="color: #B42318;">
 
-                <div class="profile-field">
+                            {{ $message }}
 
-                    <label for="profile-gender">
-                        الجنس
-                    </label>
+                        </small>
 
-                    <select id="profile-gender" name="gender">
-
-                        <option value="">اختر الجنس</option>
-
-                        <option value="male">ذكر</option>
-
-                        <option value="female">أنثى</option>
-
-                    </select>
+                    @enderror
 
                 </div>
+
+            </div>
+
+
+            <div class="profile-academic-note">
+
+                <span>ⓘ</span>
+
+                يمكنك تعديل رقم الهاتف فقط.
+                لتصحيح الاسم أو البريد الإلكتروني الجامعي،
+                يرجى التواصل مع المنسق الأكاديمي.
 
             </div>
 
@@ -193,19 +268,21 @@
 
                 <button
                     type="reset"
-                    class="profile-btn profile-btn-light"
-                    id="profile-cancel-btn"
-                >
+                    class="profile-btn profile-btn-light">
+
                     إلغاء التعديلات
+
                 </button>
 
+
                 <button
-                    type="button"
-                    class="profile-btn profile-btn-primary"
-                    id="profile-save-btn"
-                >
+                    type="submit"
+                    class="profile-btn profile-btn-primary">
+
                     حفظ التعديلات
+
                     <span>✓</span>
+
                 </button>
 
             </div>
@@ -222,15 +299,19 @@
         <div class="profile-section-heading">
 
             <div class="profile-section-icon academic">
+
                 ▤
+
             </div>
 
             <div>
+
                 <h2>المعلومات الأكاديمية</h2>
 
                 <p>
                     البيانات الجامعية المرتبطة بدراستك ومشروع التخرج.
                 </p>
+
             </div>
 
         </div>
@@ -238,64 +319,80 @@
 
         <div class="profile-fields-grid">
 
+            {{-- الرقم الجامعي --}}
+
             <div class="profile-field">
 
                 <label for="profile-student-number">
+
                     الرقم الجامعي
+
                 </label>
 
                 <input
                     type="text"
                     id="profile-student-number"
-                    placeholder="الرقم الجامعي"
+                    value="{{ $student->student_number }}"
                     readonly
                 >
 
             </div>
 
 
-            <div class="profile-field">
-
-                <label for="profile-college">
-                    الكلية
-                </label>
-
-                <input
-                    type="text"
-                    id="profile-college"
-                    placeholder="اسم الكلية"
-                    readonly
-                >
-
-            </div>
-
+            {{-- القسم الأكاديمي --}}
 
             <div class="profile-field">
 
                 <label for="profile-department">
+
                     القسم الأكاديمي
+
                 </label>
 
                 <input
                     type="text"
                     id="profile-department"
-                    placeholder="اسم القسم"
+                    value="{{ $department->name }}"
                     readonly
                 >
 
             </div>
 
 
+            {{-- الدفعة --}}
+
             <div class="profile-field">
 
-                <label for="profile-major">
-                    التخصص
+                <label for="profile-batch">
+
+                    الدفعة
+
                 </label>
 
                 <input
                     type="text"
-                    id="profile-major"
-                    placeholder="التخصص الدراسي"
+                    id="profile-batch"
+                    value="{{ $batch->name }}"
+                    readonly
+                >
+
+            </div>
+
+
+            {{-- العام الدراسي --}}
+
+            <div class="profile-field">
+
+                <label for="profile-academic-year">
+
+                    العام الدراسي
+
+                </label>
+
+                <input
+                    type="text"
+                    id="profile-academic-year"
+                    value="{{ $academicYear->name }}"
                     readonly
                 >
 
@@ -303,12 +400,13 @@
 
         </div>
 
+
         <div class="profile-academic-note">
 
             <span>ⓘ</span>
 
-            البيانات الأكاديمية للعرض فقط، ويتم تحديثها
-            من خلال بيانات التسجيل الجامعي.
+            البيانات الأكاديمية للعرض فقط،
+            ويتم تحديثها من خلال المنسق الأكاديمي.
 
         </div>
 
@@ -322,28 +420,44 @@
         <div class="profile-section-heading">
 
             <div class="profile-section-icon security">
+
                 ◈
+
             </div>
 
             <div>
+
                 <h2>أمان الحساب</h2>
 
                 <p>
                     حافظ على أمان حسابك من خلال تحديث كلمة المرور.
                 </p>
+
             </div>
 
         </div>
 
 
-        <form id="profile-password-form" onsubmit="return false">
+        <form
+            method="POST"
+            action="{{ route('student.profile.password.update') }}"
+            data-confirm="هل أنت متأكد من تغيير كلمة المرور؟">
+
+            @csrf
+
+            @method('PUT')
+
 
             <div class="profile-fields-grid">
+
+                {{-- كلمة المرور الحالية --}}
 
                 <div class="profile-field">
 
                     <label for="profile-current-password">
+
                         كلمة المرور الحالية
+
                     </label>
 
                     <input
@@ -352,32 +466,64 @@
                         name="current_password"
                         placeholder="أدخل كلمة المرور الحالية"
                         autocomplete="current-password"
+                        required
                     >
+
+                    @error('current_password')
+
+                        <small style="color: #B42318;">
+
+                            {{ $message }}
+
+                        </small>
+
+                    @enderror
 
                 </div>
 
 
+                {{-- كلمة المرور الجديدة --}}
+
                 <div class="profile-field">
 
                     <label for="profile-new-password">
+
                         كلمة المرور الجديدة
+
                     </label>
 
                     <input
                         type="password"
                         id="profile-new-password"
-                        name="new_password"
+                        name="password"
                         placeholder="أدخل كلمة المرور الجديدة"
                         autocomplete="new-password"
+                        minlength="8"
+                        maxlength="72"
+                        required
                     >
+
+                    @error('password')
+
+                        <small style="color: #B42318;">
+
+                            {{ $message }}
+
+                        </small>
+
+                    @enderror
 
                 </div>
 
 
+                {{-- تأكيد كلمة المرور الجديدة --}}
+
                 <div class="profile-field">
 
                     <label for="profile-confirm-password">
+
                         تأكيد كلمة المرور الجديدة
+
                     </label>
 
                     <input
@@ -386,6 +532,9 @@
                         name="password_confirmation"
                         placeholder="أعد كتابة كلمة المرور"
                         autocomplete="new-password"
+                        minlength="8"
+                        maxlength="72"
+                        required
                     >
 
                 </div>
@@ -393,15 +542,26 @@
             </div>
 
 
+            <div class="profile-academic-note">
+
+                <span>ⓘ</span>
+
+                يجب ألا تقل كلمة المرور الجديدة عن 8 أحرف،
+                وأن تختلف عن كلمة المرور الحالية.
+
+            </div>
+
+
             <div class="profile-form-actions">
 
                 <button
-                    type="button"
-                    class="profile-btn profile-btn-primary"
-                    id="profile-password-save"
-                >
+                    type="submit"
+                    class="profile-btn profile-btn-primary">
+
                     تحديث كلمة المرور
+
                     <span>✓</span>
+
                 </button>
 
             </div>

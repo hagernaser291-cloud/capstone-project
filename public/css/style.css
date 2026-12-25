@@ -3450,91 +3450,8 @@ a {
     text-decoration: underline;
 }
 
-/* ==========================================
-   34. صفحة تقديم فكرة المشروع
-   Project Idea Page
-========================================== */
-
-.idea-page {
-    width: 100%;
-    animation: heroAppear 0.5s ease both;
-}
-
-
-/* مقدمة الصفحة */
-
-.idea-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-
-    margin-bottom: 28px;
-}
-
-.idea-heading h1 {
-    color: var(--olive);
-    font-size: 27px;
-    font-weight: 800;
-
-    margin-bottom: 8px;
-}
-
-.idea-heading p {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 2;
-}
-
-
-/* حالة فكرة المشروع */
-
-.idea-status-badge {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-
-    padding: 11px 16px;
-
-    background: var(--cream);
-    border: 1px solid var(--border);
-    border-radius: 30px;
-
-    color: var(--muted);
-    font-size: 11px;
-
-    white-space: nowrap;
-}
-
-.idea-status-badge > span {
-    width: 8px;
-    height: 8px;
-
-    background: var(--orange);
-    border-radius: 50%;
-}
-
-
-/* ==========================================
-   توزيع محتوى الصفحة
-========================================== */
-
-.idea-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr)
-                           minmax(0, 1fr);
-
-    align-items: start;
-    gap: 20px;
-
-    margin-bottom: 25px;
-}
-
-
-/* الكروت الرئيسية */
-
-.idea-form-card,
-.idea-workflow-card {
+/* Shared idea form styles retained for supervision request */
+.idea-form-card {
     min-width: 0;
 
     padding: 27px;
@@ -3543,9 +3460,6 @@ a {
     border: 1px solid var(--border);
     border-radius: 17px;
 }
-
-
-/* عناوين الكروت */
 
 .idea-card-heading {
     margin-bottom: 25px;
@@ -3564,11 +3478,6 @@ a {
     font-size: 12px;
     line-height: 1.9;
 }
-
-
-/* ==========================================
-   نموذج فكرة المشروع
-========================================== */
 
 .idea-form-group {
     display: flex;
@@ -3635,9 +3544,6 @@ a {
     color: var(--muted);
 }
 
-
-/* التنبيه قبل الإرسال */
-
 .idea-form-note {
     display: flex;
     align-items: flex-start;
@@ -3659,11 +3565,6 @@ a {
 .idea-form-note > span {
     font-size: 17px;
 }
-
-
-/* ==========================================
-   أزرار النموذج
-========================================== */
 
 .idea-form-actions {
     display: flex;
@@ -3702,232 +3603,25 @@ a {
     font-size: 19px;
 }
 
-.idea-reset-btn {
-    min-height: 46px;
-
-    padding: 10px 17px;
-
-    background: transparent;
-    color: var(--olive);
-
-    border: 1px solid var(--border);
-    border-radius: 9px;
-
-    font-size: 12px;
-    font-weight: 700;
-
-    transition: 0.25s ease;
-}
-
-.idea-reset-btn:hover {
-    background: var(--surface);
-}
-
-
-/* رسالة النموذج */
-
-.idea-feedback {
-    padding: 14px;
-
-    margin-top: 18px;
-
-    background: var(--surface);
-    color: var(--olive);
-
-    border-right: 3px solid var(--olive);
-    border-radius: 8px;
-
-    font-size: 12px;
-    line-height: 1.9;
-}
-
-
-/* ==========================================
-   المسار الزمني لاعتماد الفكرة
-========================================== */
-
-.idea-workflow {
-    display: flex;
-    flex-direction: column;
-}
-
-.idea-step {
-    position: relative;
-
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-
-    min-height: 90px;
-
-    padding-bottom: 25px;
-}
-
-
-/* الخط الواصل بين المراحل */
-
-.idea-step:not(:last-child)::after {
-    content: "";
-
-    position: absolute;
-
-    top: 43px;
-    bottom: 0;
-    right: 20px;
-
-    width: 2px;
-
-    background: var(--border);
-}
-
-.idea-step:last-child {
-    min-height: auto;
-    padding-bottom: 0;
-}
-
-
-/* رقم المرحلة */
-
-.idea-step-number {
-    width: 42px;
-    height: 42px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    background: var(--beige);
-    color: var(--olive);
-
-    border-radius: 50%;
-
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.idea-step.is-current .idea-step-number {
-    background: var(--orange);
-    color: var(--text);
-}
-
-
-/* تفاصيل المرحلة */
-
-.idea-step h3 {
-    color: var(--olive);
-    font-size: 13px;
-    font-weight: 800;
-
-    margin-bottom: 5px;
-}
-
-.idea-step p {
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 1.9;
-}
-
-
-/* ==========================================
-   بطاقة توجيهات المنسق
-========================================== */
-
-.idea-review-card {
-    display: flex;
-    align-items: center;
-    gap: 17px;
-
-    padding: 23px;
-
-    background: var(--olive);
-    color: var(--white);
-
-    border-radius: 15px;
-}
-
-.idea-review-icon {
-    width: 45px;
-    height: 45px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    background: rgba(255, 255, 255, 0.13);
-    color: var(--orange);
-
-    border-radius: 12px;
-
-    font-size: 23px;
-}
-
-.idea-review-card h2 {
-    font-size: 16px;
-    font-weight: 800;
-
-    margin-bottom: 7px;
-}
-
-.idea-review-card p {
-    color: var(--beige);
-    font-size: 12px;
-    line-height: 2;
-}
-
-
-/* ==========================================
-   توافق الشاشات
-========================================== */
-
-@media (max-width: 900px) {
-
-    .idea-layout {
-        grid-template-columns: 1fr;
-    }
-
-}
-
 @media (max-width: 700px) {
-
-    .idea-heading {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
-    }
-
-    .idea-heading h1 {
-        font-size: 23px;
-    }
-
-    .idea-form-card,
-    .idea-workflow-card {
+.idea-form-card {
         padding: 20px 17px;
     }
 
-    .idea-card-heading h2 {
+.idea-card-heading h2 {
         font-size: 18px;
     }
 
-    .idea-form-actions {
+.idea-form-actions {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .idea-submit-btn,
-    .idea-reset-btn {
+.idea-submit-btn {
         width: 100%;
     }
-
-    .idea-review-card {
-        align-items: flex-start;
-        padding: 18px;
-    }
-
 }
+
 
 /* ==========================================
    35. صفحة اختيار المشرف الأكاديمي
@@ -5219,421 +4913,6 @@ a {
 
 }
 
-
-/* ==========================================
-   36. صفحة مقترح مشروع التخرج
-   Project Proposal Page
-========================================== */
-
-.proposal-page {
-    padding-top: 30px;
-    width: 100%;
-    animation: heroAppear 0.5s ease both;
-}
-
-
-/* حالة المقترح */
-
-.proposal-status {
-    padding: 11px 17px;
-
-    background: var(--cream);
-    color: var(--olive);
-
-    border: 1px solid var(--border);
-    border-radius: 30px;
-
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.proposal-status[data-state="supervisor-pending"],
-.proposal-status[data-state="coordinator-pending"] {
-    background: #FBE3CE;
-    color: #8A4918;
-}
-
-.proposal-status[data-state="supervisor-approved"],
-.proposal-status[data-state="approved"] {
-    background: var(--olive);
-    color: var(--white);
-}
-
-.proposal-status[data-state="revision"],
-.proposal-status[data-state="rejected"] {
-    background: #F5E3DF;
-    color: #A04438;
-}
-
-
-/* ==========================================
-   منطقة اختيار الملف
-========================================== */
-
-.proposal-upload {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-
-    padding: 28px 20px;
-    margin-bottom: 22px;
-
-    background: var(--surface);
-    color: var(--olive);
-
-    border: 2px dashed var(--border);
-    border-radius: 14px;
-
-    text-align: center;
-
-    transition: border-color 0.25s ease;
-}
-
-.proposal-upload:hover,
-.proposal-upload:focus-within {
-    border-color: var(--olive);
-}
-
-.proposal-upload h3 {
-    font-size: 15px;
-    font-weight: 800;
-}
-
-.proposal-upload p,
-.proposal-upload small {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.proposal-file-input {
-    width: 100%;
-    max-width: 340px;
-
-    margin-top: 10px;
-    padding: 8px;
-
-    background: var(--white);
-    color: var(--text);
-
-    border: 1px solid var(--border);
-    border-radius: 9px;
-
-    font-size: 12px;
-}
-
-.proposal-file-input::file-selector-button {
-    padding: 9px 13px;
-    margin-inline-end: 10px;
-
-    background: var(--olive);
-    color: var(--white);
-
-    border: none;
-    border-radius: 7px;
-
-    font-family: var(--font);
-    font-size: 12px;
-    cursor: pointer;
-}
-
-
-/* ==========================================
-   معاينة معلومات الملف
-========================================== */
-
-.proposal-file-preview {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-
-    padding: 15px;
-    margin-bottom: 20px;
-
-    background: var(--white);
-
-    border: 1px solid var(--border);
-    border-radius: 10px;
-}
-
-.proposal-file-icon {
-    width: 42px;
-    height: 45px;
-
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-
-    background: var(--beige);
-    color: var(--olive);
-
-    border-radius: 8px;
-
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.proposal-file-information {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-
-    flex: 1;
-    min-width: 0;
-}
-
-.proposal-file-information strong {
-    font-size: 12px;
-    color: var(--olive);
-    overflow-wrap: anywhere;
-}
-
-.proposal-file-information small {
-    color: var(--muted);
-    font-size: 10px;
-}
-
-.proposal-remove-file {
-    width: 30px;
-    height: 30px;
-
-    border: none;
-    border-radius: 50%;
-
-    background: var(--surface);
-    color: var(--olive);
-
-    font-size: 20px;
-}
-
-.proposal-page button:disabled,
-.proposal-page input:disabled,
-.proposal-page textarea:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-
-/* المراحل المكتملة */
-
-.proposal-page .idea-step.is-completed .idea-step-number {
-    background: var(--olive);
-    color: var(--white);
-}
-
-
-/* ==========================================
-   الملاحظات الأكاديمية
-========================================== */
-
-.proposal-review-card,
-.proposal-versions {
-    margin-bottom: 22px;
-}
-
-.proposal-review-content {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-}
-
-.proposal-review-box {
-    padding: 20px;
-
-    background: var(--surface);
-
-    border-right: 3px solid var(--olive);
-    border-radius: 10px;
-}
-
-.proposal-review-box h3 {
-    color: var(--olive);
-    font-size: 14px;
-    font-weight: 800;
-
-    margin-bottom: 10px;
-}
-
-.proposal-review-box p {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 2;
-}
-
-
-/* إرسال المقترح إلى المنسق */
-
-.proposal-next-action {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-
-    padding: 20px;
-    margin-top: 20px;
-
-    background: var(--beige);
-    border-radius: 11px;
-}
-
-.proposal-next-action h3 {
-    color: var(--olive);
-    font-size: 15px;
-
-    margin-bottom: 7px;
-}
-
-.proposal-next-action p {
-    color: var(--text);
-    font-size: 12px;
-    line-height: 1.9;
-}
-
-
-/* ==========================================
-   جدول إصدارات المقترح
-========================================== */
-
-.proposal-empty-versions {
-    padding: 28px;
-
-    background: var(--surface);
-    color: var(--muted);
-
-    border-radius: 10px;
-
-    text-align: center;
-    font-size: 12px;
-}
-
-.proposal-table-wrapper {
-    overflow-x: auto;
-}
-
-.proposal-table {
-    width: 100%;
-    min-width: 650px;
-
-    border-collapse: collapse;
-
-    font-size: 12px;
-    text-align: right;
-}
-
-.proposal-table th {
-    padding: 15px;
-
-    background: var(--olive);
-    color: var(--white);
-
-    font-weight: 700;
-}
-
-.proposal-table td {
-    padding: 15px;
-
-    border-bottom: 1px solid var(--border);
-
-    color: var(--text);
-    overflow-wrap: anywhere;
-}
-
-.proposal-table td:last-child {
-    color: var(--olive);
-    font-weight: 700;
-}
-
-.proposal-table tr:hover td {
-    background: var(--surface);
-}
-
-
-/* ==========================================
-   أدوات اختبار Frontend
-========================================== */
-
-.proposal-demo-card {
-    padding: 22px;
-    margin-bottom: 22px;
-
-    background: var(--surface);
-
-    border: 1px dashed var(--olive);
-    border-radius: 13px;
-}
-
-.proposal-demo-card h3 {
-    color: var(--olive);
-    font-size: 14px;
-
-    margin-bottom: 8px;
-}
-
-.proposal-demo-card p {
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 2;
-}
-
-.proposal-demo-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-
-    margin-top: 15px;
-}
-
-.proposal-demo-actions button {
-    padding: 10px 15px;
-
-    background: var(--cream);
-    color: var(--olive);
-
-    border: 1px solid var(--border);
-    border-radius: 8px;
-
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.proposal-demo-actions button:hover {
-    background: var(--olive);
-    color: var(--white);
-}
-
-
-/* ==========================================
-   توافق الشاشات الصغيرة
-========================================== */
-
-@media (max-width: 700px) {
-
-    .proposal-review-content {
-        grid-template-columns: 1fr;
-    }
-
-    .proposal-next-action {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .proposal-upload {
-        padding: 22px 13px;
-    }
-
-    .proposal-demo-actions {
-        flex-direction: column;
-    }
-
-    .proposal-demo-actions button {
-        width: 100%;
-    }
-
-    .proposal-review-box {
-        padding: 16px;
-    }
-
-}
 
 /* ==========================================
    37. مراحل تنفيذ مشروع التخرج
@@ -8502,7 +7781,7 @@ a {
    تنسيق صفحة الملف الشخصي
 ===================================================== */
 
-#student-profile-page {
+#student-profile-backend{
 
     --profile-beige: #E3D8C5;
     --profile-olive: #4B5A3C;
@@ -8525,9 +7804,9 @@ a {
 
 }
 
-#student-profile-page *,
-#student-profile-page *::before,
-#student-profile-page *::after {
+#student-profile-backend *,
+#student-profile-backend *::before,
+#student-profile-backend *::after {
 
     box-sizing: border-box;
     font-family: inherit;
@@ -8539,7 +7818,7 @@ a {
    1. عنوان الصفحة
 ===================================================== */
 
-#student-profile-page .profile-heading {
+#student-profile-backend .profile-heading {
 
     display: flex;
     align-items: center;
@@ -8550,7 +7829,7 @@ a {
 
 }
 
-#student-profile-page .profile-eyebrow {
+#student-profile-backend .profile-eyebrow {
 
     display: block;
 
@@ -8562,7 +7841,7 @@ a {
 
 }
 
-#student-profile-page .profile-heading h1 {
+#student-profile-backend .profile-heading h1 {
 
     color: var(--profile-olive);
 
@@ -8573,7 +7852,7 @@ a {
 
 }
 
-#student-profile-page .profile-heading p {
+#student-profile-backend .profile-heading p {
 
     color: var(--profile-muted);
 
@@ -8582,7 +7861,7 @@ a {
 
 }
 
-#student-profile-page .profile-status {
+#student-profile-backend .profile-status {
 
     display: flex;
     align-items: center;
@@ -8604,7 +7883,7 @@ a {
 
 }
 
-#student-profile-page .profile-status span {
+#student-profile-backend .profile-status span {
 
     width: 8px;
     height: 8px;
@@ -8620,7 +7899,7 @@ a {
    2. البطاقة الرئيسية للملف الشخصي
 ===================================================== */
 
-#student-profile-page .profile-overview {
+#student-profile-backend .profile-overview {
 
     display: flex;
     align-items: center;
@@ -8642,7 +7921,7 @@ a {
 
 }
 
-#student-profile-page .profile-overview::before {
+#student-profile-backend .profile-overview::before {
 
     content: "";
 
@@ -8659,7 +7938,7 @@ a {
 
 }
 
-#student-profile-page .profile-overview-main {
+#student-profile-backend .profile-overview-main {
 
     display: flex;
     align-items: center;
@@ -8672,14 +7951,14 @@ a {
 
 }
 
-#student-profile-page .profile-avatar-wrapper {
+#student-profile-backend .profile-avatar-wrapper {
 
     position: relative;
     flex-shrink: 0;
 
 }
 
-#student-profile-page .profile-avatar {
+#student-profile-backend .profile-avatar {
 
     width: 95px;
     height: 95px;
@@ -8702,7 +7981,7 @@ a {
 
 }
 
-#student-profile-page .profile-avatar img {
+#student-profile-backend .profile-avatar img {
 
     width: 100%;
     height: 100%;
@@ -8713,7 +7992,7 @@ a {
 
 }
 
-#student-profile-page .profile-photo-edit {
+#student-profile-backend .profile-photo-edit {
 
     position: absolute;
 
@@ -8742,20 +8021,20 @@ a {
 
 }
 
-#student-profile-page .profile-photo-edit:hover {
+#student-profile-backend .profile-photo-edit:hover {
 
     background: var(--profile-beige);
     transform: scale(1.08);
 
 }
 
-#student-profile-page .profile-overview-info {
+#student-profile-backend .profile-overview-info {
 
     min-width: 0;
 
 }
 
-#student-profile-page .profile-welcome {
+#student-profile-backend .profile-welcome {
 
     display: block;
 
@@ -8768,7 +8047,7 @@ a {
 
 }
 
-#student-profile-page .profile-overview-info h2 {
+#student-profile-backend .profile-overview-info h2 {
 
     color: var(--profile-white);
 
@@ -8779,7 +8058,7 @@ a {
 
 }
 
-#student-profile-page .profile-overview-info p {
+#student-profile-backend .profile-overview-info p {
 
     color: var(--profile-beige);
 
@@ -8792,7 +8071,7 @@ a {
 
 }
 
-#student-profile-page .profile-tags {
+#student-profile-backend .profile-tags {
 
     display: flex;
     align-items: center;
@@ -8803,7 +8082,7 @@ a {
 
 }
 
-#student-profile-page .profile-tags span {
+#student-profile-backend .profile-tags span {
 
     padding: 6px 12px;
 
@@ -8819,7 +8098,7 @@ a {
 
 }
 
-#student-profile-page .profile-overview-side {
+#student-profile-backend .profile-overview-side {
 
     display: flex;
     flex-direction: column;
@@ -8834,14 +8113,14 @@ a {
 
 }
 
-#student-profile-page .profile-overview-side span {
+#student-profile-backend .profile-overview-side span {
 
     color: var(--profile-beige);
     font-size: 11px;
 
 }
 
-#student-profile-page .profile-overview-side strong {
+#student-profile-backend .profile-overview-side strong {
 
     color: var(--profile-orange);
 
@@ -8852,7 +8131,7 @@ a {
 
 }
 
-#student-profile-page .profile-overview-side small {
+#student-profile-backend .profile-overview-side small {
 
     color: rgba(255,255,255,0.75);
 
@@ -8866,7 +8145,7 @@ a {
    3. البطاقات والأقسام
 ===================================================== */
 
-#student-profile-page .profile-section {
+#student-profile-backend .profile-section {
 
     padding: 27px;
 
@@ -8883,7 +8162,7 @@ a {
 
 }
 
-#student-profile-page .profile-section-heading {
+#student-profile-backend .profile-section-heading {
 
     display: flex;
     align-items: center;
@@ -8893,7 +8172,7 @@ a {
 
 }
 
-#student-profile-page .profile-section-icon {
+#student-profile-backend .profile-section-icon {
 
     width: 46px;
     height: 46px;
@@ -8913,21 +8192,21 @@ a {
 
 }
 
-#student-profile-page .profile-section-icon.academic {
+#student-profile-backend .profile-section-icon.academic {
 
     background: #E9EDDF;
     color: var(--profile-olive);
 
 }
 
-#student-profile-page .profile-section-icon.security {
+#student-profile-backend .profile-section-icon.security {
 
     background: #FBE8D8;
     color: #C66D29;
 
 }
 
-#student-profile-page .profile-section-heading h2 {
+#student-profile-backend .profile-section-heading h2 {
 
     color: var(--profile-olive);
 
@@ -8938,7 +8217,7 @@ a {
 
 }
 
-#student-profile-page .profile-section-heading p {
+#student-profile-backend .profile-section-heading p {
 
     color: var(--profile-muted);
 
@@ -8952,7 +8231,7 @@ a {
    4. شبكة حقول المعلومات
 ===================================================== */
 
-#student-profile-page .profile-fields-grid {
+#student-profile-backend .profile-fields-grid {
 
     display: grid;
 
@@ -8962,7 +8241,7 @@ a {
 
 }
 
-#student-profile-page .profile-field {
+#student-profile-backend .profile-field {
 
     display: flex;
     flex-direction: column;
@@ -8972,7 +8251,7 @@ a {
 
 }
 
-#student-profile-page .profile-field label {
+#student-profile-backend .profile-field label {
 
     color: var(--profile-olive);
 
@@ -8981,8 +8260,8 @@ a {
 
 }
 
-#student-profile-page .profile-field input,
-#student-profile-page .profile-field select {
+#student-profile-backend .profile-field input,
+#student-profile-backend .profile-field select {
 
     width: 100%;
     height: 48px;
@@ -9005,7 +8284,7 @@ a {
 
 }
 
-#student-profile-page .profile-field input::placeholder {
+#student-profile-backend .profile-field input::placeholder {
 
     color: #A49F91;
 
@@ -9014,8 +8293,8 @@ a {
 
 }
 
-#student-profile-page .profile-field input:focus,
-#student-profile-page .profile-field select:focus {
+#student-profile-backend .profile-field input:focus,
+#student-profile-backend .profile-field select:focus {
 
     border-color: var(--profile-olive);
 
@@ -9023,7 +8302,7 @@ a {
 
 }
 
-#student-profile-page .profile-field input[readonly] {
+#student-profile-backend .profile-field input[readonly] {
 
     background: #F0EDE6;
 
@@ -9033,7 +8312,7 @@ a {
 
 }
 
-#student-profile-page .profile-field select {
+#student-profile-backend .profile-field select {
 
     cursor: pointer;
 
@@ -9044,7 +8323,7 @@ a {
    5. أزرار الحفظ والإلغاء
 ===================================================== */
 
-#student-profile-page .profile-form-actions {
+#student-profile-backend .profile-form-actions {
 
     display: flex;
     align-items: center;
@@ -9061,7 +8340,7 @@ a {
 
 }
 
-#student-profile-page .profile-btn {
+#student-profile-backend .profile-btn {
 
     min-height: 43px;
 
@@ -9083,7 +8362,7 @@ a {
 
 }
 
-#student-profile-page .profile-btn-primary {
+#student-profile-backend .profile-btn-primary {
 
     background: var(--profile-olive);
     color: var(--profile-white);
@@ -9092,7 +8371,7 @@ a {
 
 }
 
-#student-profile-page .profile-btn-primary:hover {
+#student-profile-backend .profile-btn-primary:hover {
 
     background: #35432C;
 
@@ -9102,14 +8381,14 @@ a {
 
 }
 
-#student-profile-page .profile-btn-primary span {
+#student-profile-backend .profile-btn-primary span {
 
     color: var(--profile-orange);
     font-size: 15px;
 
 }
 
-#student-profile-page .profile-btn-light {
+#student-profile-backend .profile-btn-light {
 
     background: var(--profile-white);
     color: var(--profile-olive);
@@ -9118,7 +8397,7 @@ a {
 
 }
 
-#student-profile-page .profile-btn-light:hover {
+#student-profile-backend .profile-btn-light:hover {
 
     background: var(--profile-beige);
 
@@ -9131,7 +8410,7 @@ a {
    6. ملاحظة المعلومات الأكاديمية
 ===================================================== */
 
-#student-profile-page .profile-academic-note {
+#student-profile-backend .profile-academic-note {
 
     display: flex;
     align-items: flex-start;
@@ -9153,7 +8432,7 @@ a {
 
 }
 
-#student-profile-page .profile-academic-note span {
+#student-profile-backend .profile-academic-note span {
 
     color: var(--profile-olive);
 
@@ -9169,7 +8448,7 @@ a {
    7. الملاحظة الختامية
 ===================================================== */
 
-#student-profile-page .profile-footer-note {
+#student-profile-backend .profile-footer-note {
 
     display: flex;
     align-items: center;
@@ -9184,7 +8463,7 @@ a {
 
 }
 
-#student-profile-page .profile-footer-note > span {
+#student-profile-backend .profile-footer-note > span {
 
     color: var(--profile-orange);
 
@@ -9192,7 +8471,7 @@ a {
 
 }
 
-#student-profile-page .profile-footer-note p {
+#student-profile-backend .profile-footer-note p {
 
     color: var(--profile-olive);
 
@@ -9208,14 +8487,14 @@ a {
 
 @media (max-width: 900px) {
 
-    #student-profile-page .profile-overview {
+    #student-profile-backend .profile-overview {
 
         align-items: flex-start;
         flex-direction: column;
 
     }
 
-    #student-profile-page .profile-overview-side {
+    #student-profile-backend .profile-overview-side {
 
         width: 100%;
 
@@ -9235,13 +8514,13 @@ a {
 
 @media (max-width: 600px) {
 
-    #student-profile-page {
+    #student-profile-backend {
 
         padding: 25px 15px 45px;
 
     }
 
-    #student-profile-page .profile-heading {
+    #student-profile-backend .profile-heading {
 
         align-items: flex-start;
         flex-direction: column;
@@ -9250,26 +8529,26 @@ a {
 
     }
 
-    #student-profile-page .profile-heading h1 {
+    #student-profile-backend .profile-heading h1 {
 
         font-size: 25px;
 
     }
 
-    #student-profile-page .profile-overview {
+    #student-profile-backend .profile-overview {
 
         padding: 23px 18px;
 
     }
 
-    #student-profile-page .profile-overview-main {
+    #student-profile-backend .profile-overview-main {
 
         align-items: flex-start;
         gap: 14px;
 
     }
 
-    #student-profile-page .profile-avatar {
+    #student-profile-backend .profile-avatar {
 
         width: 73px;
         height: 73px;
@@ -9278,19 +8557,19 @@ a {
 
     }
 
-    #student-profile-page .profile-overview-info h2 {
+    #student-profile-backend .profile-overview-info h2 {
 
         font-size: 18px;
 
     }
 
-    #student-profile-page .profile-overview-info p {
+    #student-profile-backend .profile-overview-info p {
 
         font-size: 10px;
 
     }
 
-    #student-profile-page .profile-section {
+    #student-profile-backend .profile-section {
 
         padding: 19px 15px;
 
@@ -9298,20 +8577,20 @@ a {
 
     }
 
-    #student-profile-page .profile-section-heading {
+    #student-profile-backend .profile-section-heading {
 
         gap: 11px;
         margin-bottom: 21px;
 
     }
 
-    #student-profile-page .profile-section-heading h2 {
+    #student-profile-backend .profile-section-heading h2 {
 
         font-size: 15px;
 
     }
 
-    #student-profile-page .profile-fields-grid {
+    #student-profile-backend .profile-fields-grid {
 
         grid-template-columns: 1fr;
 
@@ -9319,20 +8598,20 @@ a {
 
     }
 
-    #student-profile-page .profile-form-actions {
+    #student-profile-backend .profile-form-actions {
 
         flex-direction: column;
         align-items: stretch;
 
     }
 
-    #student-profile-page .profile-btn {
+    #student-profile-backend .profile-btn {
 
         width: 100%;
 
     }
 
-    #student-profile-page .profile-footer-note {
+    #student-profile-backend .profile-footer-note {
 
         padding: 15px;
 
@@ -19917,5 +19196,36 @@ a {
     }
 
 }
+/* ==========================================
+   DASHBOARD - LOGOUT BUTTON
+========================================== */
+
+.dashboard-logout-form {
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.dashboard-logout-btn {
+    background: transparent;
+    color: #4B5A3C;
+    border: 1px solid #4B5A3C;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dashboard-logout-btn:hover {
+    background: #4B5A3C;
+    color: #FFFFFF;
+}
 
 
+/* Student profile: correct direction for email values */
+#student-profile-backend input[type="email"] { direction: ltr; text-align: left; }
+#student-profile-backend .profile-overview-info > p { unicode-bidi: plaintext; }

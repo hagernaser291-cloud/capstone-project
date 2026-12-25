@@ -5,14 +5,20 @@
 
 @section('content')
 
-<div class="admin-departments-page" id="admin-departments-page">
+<div class="admin-departments-page" id="admin-departments-backend">
 
     {{-- عنوان الصفحة --}}
     <div class="admin-page-heading">
         <div>
-            <span class="admin-page-eyebrow">إدارة الهيكل الأكاديمي</span>
+            <span class="admin-page-eyebrow">
+                إدارة الهيكل الأكاديمي
+            </span>
+
             <h1>الأقسام الأكاديمية</h1>
-            <p>إدارة الأقسام وتنظيم ارتباطها بالمنسقين والمشاريع الأكاديمية.</p>
+
+            <p>
+                إدارة الأقسام وتنظيم ارتباطها بالمنسقين والمشاريع الأكاديمية.
+            </p>
         </div>
 
         <span class="admin-page-badge">
@@ -21,41 +27,98 @@
         </span>
     </div>
 
+    {{-- رسائل النجاح والخطأ --}}
+    @if(session('success'))
+        <div role="status"
+             style="background:#EAF0E4;color:#4B5A3C;padding:15px;border-radius:10px;margin-bottom:20px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div role="alert"
+             style="background:#F8E5E1;color:#A33F32;padding:15px;border-radius:10px;margin-bottom:20px;">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div role="alert"
+             style="background:#F8E5E1;color:#A33F32;padding:15px;border-radius:10px;margin-bottom:20px;">
+
+            @foreach($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+
+        </div>
+    @endif
+
     {{-- البطاقة الرئيسية --}}
     <section class="admin-departments-hero">
+
         <div class="admin-departments-hero-content">
             <span>التنظيم الأكاديمي</span>
+
             <h2>كل الأقسام الأكاديمية في مكان واحد</h2>
+
             <p>
-                أضيفي الأقسام ونظمي بياناتها ورؤساءها،
-                لتسهيل إدارة مشاريع التخرج وتوزيع المنسقين.
+                أضيفي الأقسام ونظمي بياناتها وارتباطها
+                بالمنسقين لتسهيل إدارة مشاريع التخرج.
             </p>
         </div>
 
         <div class="admin-departments-hero-icon">
             🏛️
         </div>
+
     </section>
 
-    {{-- الإحصائيات --}}
+    {{-- الإحصائيات الحقيقية --}}
     <div class="admin-departments-stats">
 
         <div class="admin-department-stat">
-            <span class="admin-stat-number" id="departments-total">3</span>
-            <span class="admin-stat-label">إجمالي الأقسام</span>
+
+            <span class="admin-stat-number"
+                  id="departments-total">
+                {{ $totalDepartments }}
+            </span>
+
+            <span class="admin-stat-label">
+                إجمالي الأقسام
+            </span>
+
             <span class="admin-stat-icon">🏢</span>
+
         </div>
 
         <div class="admin-department-stat">
-            <span class="admin-stat-number" id="departments-active">3</span>
-            <span class="admin-stat-label">الأقسام النشطة</span>
+
+            <span class="admin-stat-number"
+                  id="departments-assigned">
+                {{ $assignedDepartments }}
+            </span>
+
+            <span class="admin-stat-label">
+                الأقسام المرتبطة بمنسق
+            </span>
+
             <span class="admin-stat-icon">✓</span>
+
         </div>
 
         <div class="admin-department-stat">
-            <span class="admin-stat-number" id="departments-inactive">0</span>
-            <span class="admin-stat-label">الأقسام غير النشطة</span>
+
+            <span class="admin-stat-number"
+                  id="departments-unassigned">
+                {{ $unassignedDepartments }}
+            </span>
+
+            <span class="admin-stat-label">
+                الأقسام غير المرتبطة بمنسق
+            </span>
+
             <span class="admin-stat-icon">○</span>
+
         </div>
 
     </div>
@@ -67,15 +130,21 @@
 
             <div>
                 <span>الهيكل الأكاديمي</span>
+
                 <h2>قائمة الأقسام</h2>
-                <p>يمكنك إضافة الأقسام وتعديل بياناتها وإدارة حالتها.</p>
+
+                <p>
+                    يمكنك إضافة الأقسام وتعديل بياناتها وإدارتها.
+                </p>
             </div>
 
             <button type="button"
                     class="admin-department-add-btn"
                     id="open-department-modal">
+
                 <span>＋</span>
                 إضافة قسم أكاديمي
+
             </button>
 
         </div>
@@ -84,16 +153,29 @@
         <div class="admin-departments-filters">
 
             <div class="admin-department-search">
+
                 <span>⌕</span>
+
                 <input type="search"
                        id="department-search"
-                       placeholder="ابحث عن اسم القسم أو رمزه...">
+                       placeholder="ابحث عن اسم القسم أو رقمه...">
+
             </div>
 
-            <select id="department-status-filter">
-                <option value="all">جميع الأقسام</option>
-                <option value="active">الأقسام النشطة</option>
-                <option value="inactive">الأقسام غير النشطة</option>
+            <select id="department-coordinator-filter">
+
+                <option value="all">
+                    جميع الأقسام
+                </option>
+
+                <option value="assigned">
+                    الأقسام المرتبطة بمنسق
+                </option>
+
+                <option value="unassigned">
+                    الأقسام غير المرتبطة بمنسق
+                </option>
+
             </select>
 
         </div>
@@ -106,89 +188,109 @@
                 <thead>
                     <tr>
                         <th>القسم الأكاديمي</th>
-                        <th>رمز القسم</th>
-                        <th>رئيس القسم</th>
-                        <th>الحالة</th>
+                        <th>رقم القسم</th>
+                        <th>منسق القسم</th>
+                        <th>وصف القسم</th>
                         <th>الإجراءات</th>
                     </tr>
                 </thead>
 
                 <tbody id="departments-table-body">
 
-                    <tr data-department-id="1">
-                        <td>
-                            <strong>علوم الحاسوب</strong>
-                            <small>قسم أكاديمي</small>
-                        </td>
-                        <td><span class="department-code">CS</span></td>
-                        <td>د. أحمد محمد</td>
-                        <td>
-                            <span class="department-status active">نشط</span>
-                        </td>
-                        <td>
-                            <div class="department-actions">
-                                <button type="button"
-                                        data-edit-department="1"
-                                        title="تعديل">✎</button>
-                                <button type="button"
-                                        data-delete-department="1"
-                                        title="حذف">⌫</button>
-                            </div>
-                        </td>
-                    </tr>
+                    @foreach($departments as $department)
 
-                    <tr data-department-id="2">
-                        <td>
-                            <strong>تقنية المعلومات</strong>
-                            <small>قسم أكاديمي</small>
-                        </td>
-                        <td><span class="department-code">IT</span></td>
-                        <td>د. خالد علي</td>
-                        <td>
-                            <span class="department-status active">نشط</span>
-                        </td>
-                        <td>
-                            <div class="department-actions">
-                                <button type="button"
-                                        data-edit-department="2"
-                                        title="تعديل">✎</button>
-                                <button type="button"
-                                        data-delete-department="2"
-                                        title="حذف">⌫</button>
-                            </div>
-                        </td>
-                    </tr>
+                        <tr data-department-id="{{ $department->id }}"
+                            data-name="{{ $department->name }}"
+                            data-coordinator="{{ $department->coordinator ? 'assigned' : 'unassigned' }}">
 
-                    <tr data-department-id="3">
-                        <td>
-                            <strong>نظم المعلومات</strong>
-                            <small>قسم أكاديمي</small>
-                        </td>
-                        <td><span class="department-code">IS</span></td>
-                        <td>د. محمد عبدالله</td>
-                        <td>
-                            <span class="department-status active">نشط</span>
-                        </td>
-                        <td>
-                            <div class="department-actions">
-                                <button type="button"
-                                        data-edit-department="3"
-                                        title="تعديل">✎</button>
-                                <button type="button"
-                                        data-delete-department="3"
-                                        title="حذف">⌫</button>
-                            </div>
-                        </td>
-                    </tr>
+                            <td>
+                                <strong>
+                                    {{ $department->name }}
+                                </strong>
+
+                                <small>قسم أكاديمي</small>
+                            </td>
+
+                            <td>
+                                <span class="department-code">
+                                    {{ $department->id }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                @if($department->coordinator)
+
+                                    {{ $department->coordinator->user->name ?? 'غير محدد' }}
+
+                                @else
+
+                                    <span class="department-status inactive">
+                                        لم يتم التعيين
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                            <td>
+                                {{ $department->description }}
+                            </td>
+
+                            <td>
+
+                                <div class="department-actions">
+
+                                    {{-- تعديل القسم --}}
+                                    <button type="button"
+                                            data-edit-department="{{ $department->id }}"
+                                            data-name="{{ $department->name }}"
+                                            data-description="{{ $department->description }}"
+                                            data-url="{{ route('admin.departments.update', $department) }}"
+                                            title="تعديل">
+                                        ✎
+                                    </button>
+
+                                    {{-- حذف القسم --}}
+                                    <form method="POST"
+                                          action="{{ route('admin.departments.destroy', $department) }}"
+                                          data-delete-department-form>
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                                title="حذف">
+                                            ⌫
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @endforeach
 
                 </tbody>
 
             </table>
 
-            <div class="admin-departments-empty" id="departments-empty" hidden>
+            {{-- الحالة الفارغة --}}
+            <div class="admin-departments-empty"
+                 id="departments-empty"
+                 @if($departments->isNotEmpty()) hidden @endif>
+
                 <span>⌕</span>
+
                 <h3>لا توجد أقسام</h3>
-                <p>لم يتم العثور على أقسام مطابقة لعملية البحث.</p>
+
+                <p>
+                    لا توجد أقسام مسجلة أو مطابقة لعملية البحث.
+                </p>
+
             </div>
 
         </div>
@@ -201,63 +303,79 @@
          hidden>
 
         <div class="admin-department-modal-overlay"
-             data-close-department-modal></div>
+             data-close-department-modal>
+        </div>
 
         <div class="admin-department-modal-content">
 
             <div class="admin-department-modal-heading">
+
                 <div>
                     <span>بيانات القسم</span>
-                    <h2 id="department-modal-title">إضافة قسم جديد</h2>
+
+                    <h2 id="department-modal-title">
+                        إضافة قسم جديد
+                    </h2>
                 </div>
 
                 <button type="button"
                         data-close-department-modal
-                        aria-label="إغلاق">×</button>
+                        aria-label="إغلاق">
+                    ×
+                </button>
+
             </div>
 
-            <form id="department-form">
+            <form id="department-form"
+                  method="POST"
+                  action="{{ route('admin.departments.store') }}"
+                  data-store-url="{{ route('admin.departments.store') }}">
 
-                <input type="hidden" id="department-id">
+                @csrf
+
+                <input type="hidden"
+                       id="department-method"
+                       name="_method"
+                       value="PUT"
+                       disabled>
+
+                <input type="hidden"
+                       id="department-id"
+                       name="department_id"
+                       value="{{ old('department_id') }}">
 
                 <div class="admin-department-form-grid">
 
-                    <div class="admin-department-field">
-                        <label for="department-name">اسم القسم</label>
+                    {{-- اسم القسم --}}
+                    <div class="admin-department-field full-width">
+
+                        <label for="department-name">
+                            اسم القسم
+                        </label>
+
                         <input type="text"
                                id="department-name"
+                               name="name"
+                               value="{{ old('name') }}"
                                placeholder="مثال: علوم الحاسوب"
+                               maxlength="255"
                                required>
+
                     </div>
 
-                    <div class="admin-department-field">
-                        <label for="department-code">رمز القسم</label>
-                        <input type="text"
-                               id="department-code"
-                               placeholder="مثال: CS"
-                               required>
-                    </div>
-
-                    <div class="admin-department-field">
-                        <label for="department-head">رئيس القسم</label>
-                        <input type="text"
-                               id="department-head"
-                               placeholder="اسم رئيس القسم">
-                    </div>
-
-                    <div class="admin-department-field">
-                        <label for="department-status">حالة القسم</label>
-                        <select id="department-status">
-                            <option value="active">نشط</option>
-                            <option value="inactive">غير نشط</option>
-                        </select>
-                    </div>
-
+                    {{-- وصف القسم --}}
                     <div class="admin-department-field full-width">
-                        <label for="department-description">وصف القسم</label>
+
+                        <label for="department-description">
+                            وصف القسم
+                        </label>
+
                         <textarea id="department-description"
+                                  name="description"
                                   rows="3"
-                                  placeholder="نبذة مختصرة عن القسم الأكاديمي..."></textarea>
+                                  placeholder="نبذة مختصرة عن القسم الأكاديمي..."
+                                  required>{{ old('description') }}</textarea>
+
                     </div>
 
                 </div>

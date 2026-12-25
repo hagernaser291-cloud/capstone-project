@@ -1,11 +1,10 @@
-
 @extends('layouts.dashboard')
 
 @section('title', 'فريقي | Capstone')
 
 @section('content')
 
-<div class="team-page">
+<div class="team-page" id="student-team-backend">
 
     <!-- مقدمة الصفحة -->
     <section class="team-page-heading">
@@ -29,6 +28,37 @@
     </section>
 
 
+    <!-- رسائل النجاح -->
+    @if (session('success'))
+
+        <div class="team-instruction" role="status">
+            <span>✓</span>
+            {{ session('success') }}
+        </div>
+
+    @endif
+
+
+    <!-- رسائل الأخطاء -->
+    @if ($errors->any())
+
+        <div class="team-instruction" role="alert">
+
+            <div>
+                <strong>يرجى مراجعة البيانات التالية:</strong>
+
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+
+        </div>
+
+    @endif
+
+
     <!-- خيارات إدارة الفريق -->
     <section class="team-choice-grid">
 
@@ -36,11 +66,13 @@
         <article class="team-choice-card">
 
             <div class="team-choice-top">
+
                 <span class="team-choice-number">01</span>
 
                 <div class="team-choice-icon">
                     <span>+</span>
                 </div>
+
             </div>
 
             <h2>إنشاء فريق جديد</h2>
@@ -68,18 +100,20 @@
         <article class="team-choice-card">
 
             <div class="team-choice-top">
+
                 <span class="team-choice-number">02</span>
 
                 <div class="team-choice-icon team-choice-icon--olive">
                     <span>↗</span>
                 </div>
+
             </div>
 
             <h2>الانضمام إلى فريق</h2>
 
             <p>
-                هل لديك دعوة للانضمام إلى فريق موجود؟
-                أدخل رمز الدعوة للانتقال إلى فريقك.
+                اطلع على دعوات الانضمام الواردة من قادة الفرق،
+                واختر الفريق الذي ترغب في الانضمام إليه.
             </p>
 
             <button
@@ -87,7 +121,7 @@
                 class="team-action-btn team-action-btn--olive"
                 data-team-panel="join">
 
-                الانضمام إلى فريق
+                الدعوات الواردة ({{ $invitations->count() }})
 
                 <span>←</span>
 
@@ -102,11 +136,15 @@
     <section
         class="team-form-panel"
         id="team-create-panel"
-        hidden>
+        @if (!$errors->has('team_name') && !$errors->has('logo'))
+            hidden
+        @endif
+    >
 
         <div class="team-form-heading">
 
             <div>
+
                 <span class="section-subtitle">
                     فريق جديد
                 </span>
@@ -116,6 +154,7 @@
                 <p>
                     أدخل المعلومات الأساسية لفريقك للبدء.
                 </p>
+
             </div>
 
             <button
@@ -131,8 +170,16 @@
         </div>
 
 
-        <form id="create-team-form">
+        <form
+            id="create-team-form"
+            action="{{ route('student.team.store') }}"
+            method="POST"
+            enctype="multipart/form-data">
 
+            @csrf
+
+
+            <!-- اسم الفريق -->
             <div class="team-form-group">
 
                 <label for="team-name">
@@ -143,33 +190,73 @@
                     type="text"
                     id="team-name"
                     name="team_name"
+                    value="{{ old('team_name') }}"
                     placeholder="أدخل اسم الفريق"
                     maxlength="100"
                     required>
 
+                @error('team_name')
+
+                    <p class="team-feedback">
+                        {{ $message }}
+                    </p>
+
+                @enderror
+
             </div>
 
 
+            <!-- شعار الفريق -->
             <div class="team-form-group">
 
-                <label for="team-description">
-                    نبذة عن الفريق
+                <label for="team-logo">
+
+                    شعار الفريق
+
                     <span>(اختياري)</span>
+
                 </label>
 
-                <textarea
-                    id="team-description"
-                    name="team_description"
-                    rows="3"
-                    placeholder="اكتب نبذة مختصرة عن فريقك..."></textarea>
+                <input
+                    type="file"
+                    id="team-logo"
+                    name="logo"
+                    accept="image/jpeg,image/png,image/webp">
+
+                <small>
+                    الصيغ المسموحة: JPG وPNG وWEBP.
+                    الحجم الأقصى: 2 ميجابايت.
+                </small>
+
+                @error('logo')
+
+                    <p class="team-feedback">
+                        {{ $message }}
+                    </p>
+
+                @enderror
+
+            </div>
+
+
+            <div class="team-instruction">
+
+                <span>ⓘ</span>
+
+                ستصبح قائد الفريق تلقائياً عند إنشائه،
+                ويمكنك دعوة زملائك من الدفعة نفسها.
 
             </div>
 
 
             <div class="team-form-actions">
 
-                <button type="submit" class="team-submit-btn">
+                <button
+                    type="submit"
+                    class="team-submit-btn">
+
                     إنشاء الفريق
+
                 </button>
 
                 <button
@@ -183,36 +270,34 @@
 
             </div>
 
-            <p
-                id="team-create-feedback"
-                class="team-feedback"
-                aria-live="polite"
-                hidden>
-            </p>
-
         </form>
 
     </section>
 
 
-    <!-- نموذج الانضمام إلى فريق -->
+    <!-- الدعوات الواردة -->
     <section
         class="team-form-panel"
         id="team-join-panel"
-        hidden>
+        @if ($invitations->isEmpty())
+            hidden
+        @endif
+    >
 
         <div class="team-form-heading">
 
             <div>
+
                 <span class="section-subtitle">
                     الانضمام إلى فريق
                 </span>
 
-                <h2>أدخل رمز دعوة الفريق</h2>
+                <h2>دعوات الانضمام الواردة</h2>
 
                 <p>
-                    أدخل الرمز الذي حصلت عليه من قائد الفريق.
+                    يمكنك قبول الدعوة أو رفضها حسب رغبتك.
                 </p>
+
             </div>
 
             <button
@@ -228,60 +313,100 @@
         </div>
 
 
-        <form id="join-team-form">
+        @forelse ($invitations as $invitation)
 
-            <div class="team-form-group">
+            <article class="team-choice-card">
 
-                <label for="invitation-code">
-                    رمز الدعوة
-                </label>
+                <div class="team-choice-top">
 
-                <input
-                    type="text"
-                    id="invitation-code"
-                    name="invitation_code"
-                    placeholder="أدخل رمز الدعوة"
-                    maxlength="50"
-                    required>
+                    <span class="team-status-badge">
+                        دعوة معلقة
+                    </span>
 
-            </div>
+                </div>
 
+                <h2>{{ $invitation->team->name }}</h2>
+
+                <p>
+                    قائد الفريق:
+                    {{ $invitation->team->leader->user->name }}
+                </p>
+
+                <p>
+                    عدد الأعضاء:
+                    {{ $invitation->team->members->count() }}
+                    من
+                    {{ \App\Services\TeamService::MAX_MEMBERS }}
+                </p>
+
+                <p>
+                    تاريخ الدعوة:
+                    {{ $invitation->created_at->format('Y/m/d') }}
+                </p>
+
+
+                <div class="team-form-actions">
+
+                    <!-- قبول الدعوة -->
+                    <form
+                        action="{{ route(
+                            'student.team.invitations.accept',
+                            $invitation
+                        ) }}"
+                        method="POST"
+                        data-confirm="هل تريد الانضمام إلى هذا الفريق؟">
+
+                        @csrf
+                        @method('PATCH')
+
+                        <button
+                            type="submit"
+                            class="team-submit-btn">
+
+                            قبول الدعوة
+
+                        </button>
+
+                    </form>
+
+
+                    <!-- رفض الدعوة -->
+                    <form
+                        action="{{ route(
+                            'student.team.invitations.reject',
+                            $invitation
+                        ) }}"
+                        method="POST"
+                        data-confirm="هل تريد رفض دعوة الانضمام؟">
+
+                        @csrf
+                        @method('PATCH')
+
+                        <button
+                            type="submit"
+                            class="team-cancel-btn">
+
+                            رفض الدعوة
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        @empty
 
             <div class="team-instruction">
 
                 <span>ⓘ</span>
 
-                تأكد من الحصول على رمز الدعوة الصحيح
-                من قائد الفريق قبل إرسال الطلب.
+                لا توجد دعوات انضمام معلقة حالياً.
 
             </div>
 
-
-            <div class="team-form-actions">
-
-                <button type="submit" class="team-submit-btn">
-                    إرسال طلب الانضمام
-                </button>
-
-                <button
-                    type="button"
-                    class="team-cancel-btn"
-                    data-close-panel>
-
-                    إلغاء
-
-                </button>
-
-            </div>
-
-            <p
-                id="team-join-feedback"
-                class="team-feedback"
-                aria-live="polite"
-                hidden>
-            </p>
-
-        </form>
+        @endforelse
 
     </section>
 
@@ -292,6 +417,7 @@
         <div class="team-help-icon">✦</div>
 
         <div>
+
             <h3>ابدأ رحلتك مع فريقك</h3>
 
             <p>
@@ -299,6 +425,7 @@
                 ستتمكن من متابعة بيانات أعضائه وتنظيم العمل
                 المشترك وإدارة مشروع التخرج.
             </p>
+
         </div>
 
     </section>
